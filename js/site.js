@@ -1,5 +1,14 @@
-Promise.all([fetch("shared/venue-sarbini.json?v=1").then(function(r){if(!r.ok)throw new Error("Denah tidak ditemukan");return r.json()}),BOTB.ready()]).then(function(R0){
-  var VENUE=R0[0];
+BOTB.ready().then(function(D0){
+  /* denah aktif (Admin > Denah Venue) */
+  var VENUE=D0.venue||{sectors:[]};
+  function venueSig(v){return v?v.id+":"+(v.sectors||[]).map(function(s){return s.id+(s.seats||[]).length}).join(","):""}
+  var VSIG=venueSig(VENUE);
+  (function(){
+    var xs=[],ys=[];(VENUE.sectors||[]).forEach(function(sc){sc.seats.forEach(function(q){xs.push(q[2]);ys.push(q[3])});
+      if(!sc.label&&sc.seats.length){var cx=0,cy=0;sc.seats.forEach(function(q){cx+=q[2];cy+=q[3]});sc.label=[cx/sc.seats.length,cy/sc.seats.length-14]}});
+    if(!VENUE.viewBox){var st=(VENUE.stage||{}).rect;if(st){xs.push(st[0],st[0]+st[2]);ys.push(st[1],st[1]+st[3])}
+      if(!xs.length){xs=[-200,200];ys=[-200,50]}var x0=Math.min.apply(null,xs)-40,y0=Math.min.apply(null,ys)-40;VENUE.viewBox=[x0,y0,Math.max.apply(null,xs)+40-x0,Math.max.apply(null,ys)+40-y0]}
+  })();
   var EV=[
     {id:"jkt",short:"Jakarta",name:"Battle of the Bands",genre:"A tribute to Chrisye: Bulungan vs Teladan vs Mahakam",date:"Jumat, 29 Januari 2027",time:"19.30–22.30 WIB",venue:"Balai Sarbini",city:"Jakarta",color:"#D01A2C",ink:"#FFFFFF",bg:"linear-gradient(100deg,#1C37E8 0%,#D01A2C 55%,#0E9F96 100%)",stub:"BATTLE OF THE BANDS",base:350000,
       lineup:[["Bulungan","Tim biru"],["Teladan","Tim merah"],["Mahakam","Tim tosca"]],
@@ -128,22 +137,22 @@ Promise.all([fetch("shared/venue-sarbini.json?v=1").then(function(r){if(!r.ok)th
     TIERS.forEach(function(t,i){t.sectors.forEach(function(s){if(!(s in own)){own[s]=i;col[s]=t.col}})});
     T.sectors.forEach(function(s){own[s]=st.tier;col[s]=T.col});
     st.sel.forEach(function(s){sel[s]=1});
-    var V=VENUE,vb=V.viewBox,R=V.seatR,bw=Math.sqrt(V.stage.r*V.stage.r-V.stage.edge*V.stage.edge).toFixed(1);
-    var h='<h3>Denah '+esc(e.venue)+'</h3><svg class="mapsvg" id="msvg" viewBox="'+vb.join(" ")+'" role="img" aria-label="Denah kursi '+esc(e.venue)+'. Pilih sektor dari daftar di bawah denah.">';
-    h+='<circle r="'+V.buildingR+'" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>';
-    h+='<circle r="'+V.balconyWallR+'" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>';
-    h+='<circle r="'+V.floorR+'" fill="none" stroke="var(--line)" stroke-width="2"/>';
-    h+='<path d="M-'+bw+' '+V.stage.edge+'A'+V.stage.r+' '+V.stage.r+' 0 0 0 '+bw+' '+V.stage.edge+'Z" fill="var(--line)"/><text x="0" y="'+(V.stage.edge+62)+'" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)" letter-spacing="2">STAGE</text>';
-    h+='<text x="0" y="'+(-V.buildingR+30)+'" text-anchor="middle" font-size="13" fill="var(--muted)">Ruang kontrol</text>';
+    var V=VENUE,vb=V.viewBox,R=V.seatR||5,S=V.stage||{};
+    var h='<h3>Denah '+esc(V.name||e.venue)+'</h3><svg class="mapsvg" id="msvg" viewBox="'+vb.join(" ")+'" role="img" aria-label="Denah kursi '+esc(V.name||e.venue)+'. Pilih sektor dari daftar di bawah denah.">';
+    if(V.buildingR)h+='<circle r="'+V.buildingR+'" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/><text x="0" y="'+(-V.buildingR+30)+'" text-anchor="middle" font-size="13" fill="var(--muted)">Ruang kontrol</text>';
+    if(V.balconyWallR)h+='<circle r="'+V.balconyWallR+'" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>';
+    if(V.floorR)h+='<circle r="'+V.floorR+'" fill="none" stroke="var(--line)" stroke-width="2"/>';
+    if(S.rect)h+='<rect x="'+S.rect[0]+'" y="'+S.rect[1]+'" width="'+S.rect[2]+'" height="'+S.rect[3]+'" rx="10" fill="var(--line)"/><text x="'+(S.rect[0]+S.rect[2]/2)+'" y="'+(S.rect[1]+S.rect[3]/2+8)+'" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)" letter-spacing="2">STAGE</text>';
+    else if(S.r){var bw=Math.sqrt(S.r*S.r-S.edge*S.edge).toFixed(1);h+='<path d="M-'+bw+' '+S.edge+'A'+S.r+' '+S.r+' 0 0 0 '+bw+' '+S.edge+'Z" fill="var(--line)"/><text x="0" y="'+(S.edge+62)+'" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)" letter-spacing="2">STAGE</text>'}
     V.sectors.forEach(function(sc){
       var mine=own[sc.id]===st.tier,sold=sc.id in own,c=sold?col[sc.id]:"#D7262E",op=!sold?.55:mine?(sc.id===st.sec?1:.75):.3;
       h+='<g class="sec'+(sc.id===st.sec&&mine?' on':'')+'" data-sec="'+sc.id+'" fill="'+c+'" opacity="'+op+'">';
       sc.seats.forEach(function(q){var id=sc.id+"-"+q[0]+"-"+q[1];h+='<circle cx="'+q[2]+'" cy="'+q[3]+'" r="'+(sel[id]?R+1.6:R)+'"'+(sel[id]?' fill="var(--ink)"':taken(id)?' fill-opacity=".28"':'')+'/>'});
       h+='</g><text class="seclbl" x="'+sc.label[0]+'" y="'+(sc.label[1]+5)+'" text-anchor="middle">'+esc(short(sc.id).replace("Balkon ","Blk "))+'</text>';
     });
-    V.stairs.forEach(function(p){h+='<rect x="'+(p[0]-8)+'" y="'+(p[1]-8)+'" width="16" height="16" rx="3" fill="#F5D90A" stroke="#17143F" stroke-width="1.5"/>'});
+    (V.stairs||[]).forEach(function(p){h+='<rect x="'+(p[0]-8)+'" y="'+(p[1]-8)+'" width="16" height="16" rx="3" fill="#F5D90A" stroke="#17143F" stroke-width="1.5"/>'});
     var lg={};TIERS.forEach(function(t){(lg[t.col]=lg[t.col]||[]).push(t.name)});
-    h+='</svg><div class="legend">'+Object.keys(lg).map(function(c){return '<span><b style="background:'+c+';border-color:'+c+'"></b>'+esc(lg[c].join(", "))+'</span>'}).join("")+'<span><b style="background:#D7262E;border-color:#D7262E;opacity:.6"></b>Tidak dijual</span><span><b style="background:#F5D90A;border-color:#17143F"></b>Tangga ke lobi</span></div><p class="note">Setiap titik adalah satu kursi ('+ALL.length.toLocaleString("id-ID")+' kursi). Ketuk sektor pada denah untuk memilihnya. Titik pudar berarti kursi sudah terisi.</p>';
+    h+='</svg><div class="legend">'+Object.keys(lg).map(function(c){return '<span><b style="background:'+c+';border-color:'+c+'"></b>'+esc(lg[c].join(", "))+'</span>'}).join("")+'<span><b style="background:#D7262E;border-color:#D7262E;opacity:.6"></b>Tidak dijual</span>'+((V.stairs||[]).length?'<span><b style="background:#F5D90A;border-color:#17143F"></b>Tangga ke lobi</span>':'')+'</div><p class="note">Setiap titik adalah satu kursi ('+ALL.length.toLocaleString("id-ID")+' kursi). Ketuk sektor pada denah untuk memilihnya. Titik pudar berarti kursi sudah terisi.</p>';
     box.innerHTML=h;
   }
   function chooseSec(sec){
@@ -304,6 +313,7 @@ Promise.all([fetch("shared/venue-sarbini.json?v=1").then(function(r){if(!r.ok)th
   /* perbarui kuota & kursi dari server secara berkala */
   function sync(){
     return BOTB.refresh().then(function(d){
+      if(venueSig(d.venue)!==VSIG&&!$("ov").classList.contains("open")){location.reload();return}
       D=d;applyData();TIERS=EV[st.ev].tiers||DEF;
       st.sel=st.sel.filter(function(l){return !taken(l)});
       renderTiers();renderSeats();renderMap();update();

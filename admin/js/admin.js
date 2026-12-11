@@ -66,6 +66,7 @@ function boot(ME){
     clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     sun:I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
     layout:I('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'),
+    map:I('<path d="M4 20h16"/><path d="M8 20v-3a4 4 0 0 1 8 0v3"/><circle cx="6" cy="8" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="18" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/><circle cx="16" cy="12.5" r="1.3"/>'),
     moon:I('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')
   };
 
@@ -81,6 +82,7 @@ function boot(ME){
     {id:"dashboard",t:"Dashboard",ic:"dash"},
     {id:"pesanan",t:"Pesanan",ic:"order",tag:function(){var n=pending().length;return n?'<span class="tag w">'+n+'</span>':""}},
     {id:"kategori",t:"Kategori Tiket",ic:"ticket"},
+    {id:"denah",t:"Denah Venue",ic:"map"},
     {id:"event",t:"Event",ic:"event"},
     {id:"pembeli",t:"Pembeli",ic:"user"},
     {id:"gelang",t:"Penukaran Gelang",ic:"ticket"},
@@ -233,7 +235,7 @@ function boot(ME){
     };
     $("an").focus();
   }
-  function seatLbl(id){var p=String(id).split("-");return p.length!==3?id:(/^B[A-Z]$/.test(p[0])?"Balkon "+p[0][1]:"Sektor "+p[0])+" · baris "+p[1]+" · no. "+p[2]}
+  function seatLbl(id){var p=String(id).split("-");if(p.length!==3)return id;var o=secOf(p[0]);return (o?o.name:"Sektor "+p[0])+" · baris "+p[1]+" · no. "+p[2]}
   function mailTxt(o){var m=o.mail||{};if(m.seed)return "Pesanan contoh: email tidak dikirim.";if(m.sentAt)return "Email terkirim ke "+esc(o.e)+" · "+new Date(m.sentAt).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});if(m.error)return "Email gagal: "+esc(m.error);if(m.outbox)return "SMTP belum diatur: email tersimpan di outbox server.";return "Email sedang diproses…"}
   function exportCSV(){
     var rows=[["ID","Nama","No. KTP","No. HP","Email","Pendukung","Kategori","Kursi","Jumlah","Harga","Total","Tanggal","Status","Gelang ditukar"]].concat(ordList().map(function(o){return [o.id,o.n,o.nik?"'"+o.nik:"",o.ph?"'"+o.ph:"",o.e,o.sp||"",o.t,(o.seats||[]).join(" "),o.q,o.p,total(o),o.d,LBL[o.s],(o.rd||[]).length]}));
@@ -247,15 +249,14 @@ function boot(ME){
     return head("Kategori Tiket")+'<div class="card"><div class="card-h"><div><h3>Kategori tiket</h3><p>'+esc(D.event.name)+' · '+esc(D.event.venue)+'. Harga dan kuota langsung dipakai di halaman beli tiket.</p></div></div><div class="tw"><table class="t"><thead><tr><th>Kategori</th><th>Sektor</th><th>Harga</th><th>Terjual / Kuota</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+
     D.tiers.map(function(t,i){var s=sold(t.key),q=+t.quota||0,left=Math.max(0,q-s),pc=q?Math.min(100,Math.round(s/q*100)):0,st=t.status==="Habis"||left<=0?"Habis":t.status;
       return '<tr><td class="strong"><i class="swatch" style="background:'+esc(t.col)+'"></i>'+esc(t.name)+'</td><td>'+secText(t)+'</td><td class="strong">'+rp(t.p)+'</td><td><div class="prog"><div class="bar"><i style="width:'+pc+'%"></i></div><small>'+s+'/'+q+'</small></div></td><td>'+left+'</td><td>'+tierPill(st)+'</td><td><div class="act"><button data-tier="'+i+'" aria-label="Ubah '+esc(t.name)+'">'+IC.edit+'</button></div></td></tr>'}).join("")+
-    '</tbody></table></div></div><p class="note">Kategori dipetakan ke sektor denah Balai Sarbini (1.218 kursi). Sektor yang tidak masuk kategori mana pun tampil merah sebagai "Tidak dijual". Urutan kategori: Platinum, Gold, Silver, Bronze. Jika dua kategori memakai sektor yang sama, keduanya berbagi kursi di sektor itu. Status "Habis" otomatis muncul saat kuota terpenuhi.</p>';
+    '</tbody></table></div></div><p class="note">Kategori dipetakan ke sektor denah aktif: '+esc((actVen()||{}).name||"-")+' ('+(actVen()?venSeats(actVen()).toLocaleString("id-ID"):0)+' kursi), diatur di menu <a href="#denah">Denah Venue</a>. Sektor yang tidak masuk kategori mana pun tampil merah sebagai "Tidak dijual". Urutan kategori: Platinum, Gold, Silver, Bronze. Jika dua kategori memakai sektor yang sama, keduanya berbagi kursi di sektor itu. Status "Habis" otomatis muncul saat kuota terpenuhi.</p>';
   }
   /* denah venue untuk pemetaan sektor */
-  var VEN=null;
-  fetch("../shared/venue-sarbini.json?v=1").then(function(r){return r.json()}).then(function(v){VEN=v;if(cur()==="kategori")route()}).catch(function(){});
-  function secCount(id){if(!VEN)return 0;for(var i=0;i<VEN.sectors.length;i++)if(VEN.sectors[i].id===id)return VEN.sectors[i].seats.length;return 0}
-  function secText(t){var l=t.sectors||[];if(!l.length)return '<span class="note">Tanpa kursi</span>';var n=l.reduce(function(a,s){return a+secCount(s)},0);return esc(l.map(function(s){return /^B[A-Z]$/.test(s)?"Balkon "+s[1]:s}).join(", "))+(VEN?'<br><small class="note">'+n+' kursi</small>':'')}
+  function secOf(id){var v=actVen();if(v)for(var i=0;i<v.sectors.length;i++)if(v.sectors[i].id===id)return v.sectors[i];return null}
+  function secCount(id){var VEN=actVen();if(!VEN)return 0;for(var i=0;i<VEN.sectors.length;i++)if(VEN.sectors[i].id===id)return VEN.sectors[i].seats.length;return 0}
+  function secText(t){var l=t.sectors||[];if(!l.length)return '<span class="note">Tanpa kursi</span>';var n=l.reduce(function(a,s){return a+secCount(s)},0);return esc(l.map(function(s){var o=secOf(s);return o?o.name:s+" (tidak ada di denah)"}).join(", "))+(actVen()?'<br><small class="note">'+n+' kursi</small>':'')}
   function editTier(i){
-    var t=D.tiers[i];
+    var t=D.tiers[i],VEN=actVen();
     modal('<div class="mdl-h"><div><h3>Ubah kategori '+esc(t.name)+'</h3><p>Terjual '+sold(t.key)+' tiket.</p></div><button class="ibtn" data-close aria-label="Tutup">'+IC.x+'</button></div><div class="mdl-b"><div class="fg">'+
       fld("tn","Nama kategori",t.name)+'<div class="fld"><label for="tc">Warna di denah</label><input type="color" id="tc" value="'+esc(t.col)+'"></div>'+
       fld("td","Deskripsi",t.desc,"full")+fld("tp","Harga (Rp)",t.p,"",'type="number" min="0" step="1000"')+fld("tq","Kuota tiket",t.quota,"",'type="number" min="0"')+
@@ -477,10 +478,207 @@ function boot(ME){
       },function(){toast("Kamera tidak bisa dibuka.",true)});
     };
   }
-  var V={gelang:vGelang,layout:vLayout,dashboard:vDashboard,pesanan:vPesanan,kategori:vKategori,event:vEvent,pembeli:vPembeli,beranda:vBeranda,detail:vDetail,snk:vSnk,pengaturan:vPengaturan};
-  var T={gelang:"Penukaran Gelang",layout:"Layout Beranda",dashboard:"Dashboard",pesanan:"Pesanan",kategori:"Kategori Tiket",event:"Event",pembeli:"Pembeli",beranda:"Konten Beranda",detail:"Detail Konser",snk:"Syarat & Ketentuan",pengaturan:"Pengaturan"};
+  /* ---------- denah venue (generator kursi) ---------- */
+  function venues(){return D.venues||[]}
+  function actVen(){var id=D.event&&D.event.venueId,l=venues();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return l[0]||null}
+  function venSeats(v){return (v.sectors||[]).reduce(function(a,s){return a+(s.seats||[]).length},0)}
+  var ED=null,EDI=-1,EDSEL=0;
+  var VT={
+    kosong:{t:"Kosong",d:"Hanya panggung; tambah sektor sendiri.",v:{stage:{rect:[-150,0,300,60]},sectors:[]}},
+    teater:{t:"Teater",d:"3 blok kursi depan + tribun lengkung di belakang (±1.000 kursi).",v:{stage:{rect:[-160,0,320,60]},sectors:[
+      {id:"A",name:"Sektor A",shape:"grid",p:{rows:10,cols:12,add:0,x:-200,y:40,rot:0,gap:14,rowGap:16}},
+      {id:"B",name:"Sektor B",shape:"grid",p:{rows:10,cols:14,add:0,x:0,y:40,rot:0,gap:14,rowGap:16}},
+      {id:"C",name:"Sektor C",shape:"grid",p:{rows:10,cols:12,add:0,x:200,y:40,rot:0,gap:14,rowGap:16}},
+      {id:"T",name:"Tribun",shape:"arc",p:{rows:6,cols:0,add:0,radius:360,a1:-45,a2:45,gap:14,rowGap:16}}]}},
+    hall:{t:"Konser hall",d:"2 blok lantai + 3 tribun lengkung kiri, tengah, kanan.",v:{stage:{rect:[-180,0,360,70]},sectors:[
+      {id:"F1",name:"Lantai kiri",shape:"grid",p:{rows:12,cols:16,add:0,x:-130,y:60,rot:0,gap:14,rowGap:16}},
+      {id:"F2",name:"Lantai kanan",shape:"grid",p:{rows:12,cols:16,add:0,x:130,y:60,rot:0,gap:14,rowGap:16}},
+      {id:"TL",name:"Tribun kiri",shape:"arc",p:{rows:8,cols:0,add:0,radius:370,a1:-85,a2:-32,gap:14,rowGap:16}},
+      {id:"TC",name:"Tribun tengah",shape:"arc",p:{rows:8,cols:0,add:0,radius:370,a1:-27,a2:27,gap:14,rowGap:16}},
+      {id:"TR",name:"Tribun kanan",shape:"arc",p:{rows:8,cols:0,add:0,radius:370,a1:32,a2:85,gap:14,rowGap:16}}]}}
+  };
+  var DEFP={grid:{rows:8,cols:12,add:0,x:0,y:40,rot:0,gap:14,rowGap:16},arc:{rows:5,cols:0,add:0,radius:300,a1:-40,a2:40,gap:14,rowGap:16}};
+  /* hitung kursi satu sektor dari parameternya: [baris, nomor, x, y]; baris 1 = paling dekat panggung */
+  function genSec(sc){
+    if(sc.shape==="fixed")return (sc._base||sc.seats||[]).slice();
+    var p=sc.p||{},out=[],rows=Math.max(1,Math.min(99,Math.round(+p.rows||1))),gap=Math.max(6,+p.gap||14),rg=Math.max(6,+p.rowGap||16);
+    for(var r=1;r<=rows;r++){
+      if(sc.shape==="arc"){
+        var R=Math.max(20,+p.radius||300)+(r-1)*rg,a1=+p.a1||0,a2=+p.a2||0,span=Math.abs(a2-a1)*Math.PI/180;
+        var n=+p.cols>0?Math.round(+p.cols+(+p.add||0)*(r-1)):Math.floor(R*span/gap)+1;n=Math.max(1,Math.min(999,n));
+        for(var i=0;i<n;i++){var a=(n===1?(a1+a2)/2:a1+(a2-a1)*i/(n-1))*Math.PI/180;out.push([r,i+1,Math.round(R*Math.sin(a)*10)/10,Math.round(-R*Math.cos(a)*10)/10])}
+      }else{
+        var m=Math.max(1,Math.min(999,Math.round((+p.cols||1)+(+p.add||0)*(r-1)))),t=(+p.rot||0)*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+        for(var j=0;j<m;j++){var lx=(j-(m-1)/2)*gap,ly=-(r-1)*rg;out.push([r,j+1,Math.round(((+p.x||0)+lx*c-ly*s)*10)/10,Math.round((-(+p.y||0)+lx*s+ly*c)*10)/10])}
+      }
+    }
+    return out;
+  }
+  function secSeats(sc){var sk={};(sc.skip||[]).forEach(function(k){sk[k]=1});return genSec(sc).filter(function(q){return !sk[q[0]+"-"+q[1]]})}
+  /* kursi yang saling bertumpuk (beda < 2x jari-jari) */
+  function overlaps(v){
+    var R=(+v.seatR||5)*1.9,cell={},bad={};
+    v.sectors.forEach(function(sc,si){secSeats(sc).forEach(function(q){
+      var gx=Math.floor(q[2]/R),gy=Math.floor(q[3]/R);
+      for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++)(cell[(gx+dx)+","+(gy+dy)]||[]).forEach(function(o){if(Math.hypot(o[2]-q[2],o[3]-q[3])<R){bad[si+":"+q[0]+"-"+q[1]]=1;bad[o.si+":"+o[0]+"-"+o[1]]=1}});
+      var k=gx+","+gy,e=q.slice();e.si=si;(cell[k]=cell[k]||[]).push(e);
+    })});
+    return bad;
+  }
+  function vbOf(v,all){
+    var xs=[],ys=[];all.forEach(function(q){xs.push(q[2]);ys.push(q[3])});
+    var st=(v.stage||{}).rect;if(st){xs.push(st[0],st[0]+st[2]);ys.push(st[1],st[1]+st[3])}
+    if(!xs.length){xs=[-200,200];ys=[-200,60]}
+    var x0=Math.min.apply(null,xs)-40,y0=Math.min.apply(null,ys)-50;return [Math.round(x0),Math.round(y0),Math.round(Math.max.apply(null,xs)+40-x0),Math.round(Math.max.apply(null,ys)+40-y0)];
+  }
+  function vDenah(){
+    if(ED)return denahEditor();
+    var a=actVen(),l=venues();
+    return head("Denah Venue",'<button class="btn p" id="vnew">'+IC.plus+'Buat denah baru</button>')+
+    '<div class="card"><div class="card-h"><div><h3>Daftar denah</h3><p>Denah aktif dipakai halaman beli tiket. Setelah mengganti denah, petakan sektor ke kategori di menu Kategori Tiket.</p></div></div><div class="tw"><table class="t"><thead><tr><th>Denah</th><th>Sektor</th><th>Kursi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+
+    l.map(function(v,i){var on=a&&a.id===v.id;
+      return '<tr><td><b>'+esc(v.name)+'</b>'+(v.city?'<br><small class="note">'+esc(v.city)+'</small>':'')+(v.locked?'<br><small class="note">Dari gambar arsitek · tidak bisa diubah, bisa diduplikat</small>':'')+'</td><td>'+(v.sectors||[]).length+'</td><td class="strong">'+venSeats(v).toLocaleString("id-ID")+'</td><td>'+(on?pill("lunas","Dipakai konser"):pill("batal","Tidak aktif"))+'</td><td><div class="act">'+
+      (on?'':'<button class="btn sm" data-vuse="'+i+'">Pakai untuk konser</button>')+
+      '<button data-vedit="'+i+'" aria-label="'+(v.locked?'Lihat':'Ubah')+' '+esc(v.name)+'" title="'+(v.locked?'Lihat':'Ubah')+'">'+(v.locked?IC.eye:IC.edit)+'</button>'+
+      '<button data-vdup="'+i+'" aria-label="Duplikat '+esc(v.name)+'" title="Duplikat">'+IC.plus+'</button>'+
+      (on||v.locked?'':'<button class="del" data-vdel="'+i+'" aria-label="Hapus '+esc(v.name)+'" title="Hapus">'+IC.trash+'</button>')+
+      '</div></td></tr>'}).join("")+
+    '</tbody></table></div></div><p class="note">Satu situs bisa dipakai untuk banyak konser: buat denah tiap venue di sini, lalu pilih "Pakai untuk konser". Kode kursi tetap berformat SEKTOR-BARIS-NOMOR (mis. A-3-12) di pesanan, e-ticket, dan penukaran gelang.</p>';
+  }
+  function newVenue(){
+    modal('<div class="mdl-h"><div><h3>Buat denah baru</h3><p>Pilih template, lalu atur sektor di editor.</p></div><button class="ibtn" data-close aria-label="Tutup">'+IC.x+'</button></div><div class="mdl-b"><div class="fg">'+
+      fld("vnn","Nama venue","","full",'placeholder="mis. Istora Senayan"')+fld("vnc","Kota","")+
+      '<div class="fld"><label for="vnt">Template</label><select id="vnt">'+Object.keys(VT).map(function(k){return '<option value="'+k+'">'+VT[k].t+'</option>'}).join("")+'</select><small id="vntd">'+VT.kosong.d+'</small></div>'+
+      '<p class="fld full err" id="vnerr" style="margin:0"></p></div></div><div class="form-f"><button class="btn" data-close>Batal</button><button class="btn p" id="vngo">Buka editor</button></div>');
+    $("vnt").onchange=function(){$("vntd").textContent=VT[this.value].d};
+    $("vngo").onclick=function(){
+      var n=$("vnn").value.trim();if(!n)return void($("vnerr").textContent="Nama venue wajib diisi.");
+      var v=JSON.parse(JSON.stringify(VT[$("vnt").value].v));v.name=n;v.city=$("vnc").value.trim();v.seatR=5;v.id=venId(n);
+      closeModal();openEditor(v,-1);
+    };
+  }
+  function venId(n){var b=String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"denah",id=b,k=2;while(venues().some(function(v){return v.id===id}))id=b+"-"+k++;if(id.length<2)id+="-1";return id}
+  function openEditor(v,i){
+    ED=JSON.parse(JSON.stringify(v));EDI=i;EDSEL=0;
+    ED.seatR=+ED.seatR||5;ED.stage=ED.stage||{};
+    ED.sectors.forEach(function(sc){if(sc.shape==="fixed"||!sc.p){sc.shape="fixed";sc._base=sc.seats||[];sc.skip=[]}delete sc.seats});
+    if(location.hash!=="#denah")location.hash="denah";else route();
+    window.scrollTo(0,0);
+  }
+  function denahEditor(){
+    var ro=ED.locked,sr=ED.stage.rect;
+    return head(ro?"Lihat denah":"Editor denah",'<div class="act"><button class="btn" id="vcancel">'+(ro?'Kembali':'Batal')+'</button>'+(ro?'':'<button class="btn p" id="vsave">Simpan denah</button>')+'</div>')+
+    '<div class="denah"><div class="card dn-form"><div class="card-b">'+
+      '<div class="fg">'+fld("vn","Nama venue",ED.name,"",ro?"disabled":"")+fld("vc","Kota",ED.city||"","",ro?"disabled":"")+
+      (sr?fld("vsw","Lebar panggung",sr[2],"",'type="number" min="40" max="2000" step="10"')+fld("vsd","Kedalaman panggung",sr[3],"",'type="number" min="20" max="600" step="10"'):'')+
+      fld("vsr","Ukuran kursi",ED.seatR,"",'type="number" min="2" max="12" step="0.5"'+(ro?" disabled":""))+'</div>'+
+      '<h4 class="dn-h">Sektor</h4><div id="vsecs">'+secForms()+'</div>'+
+      (ro?'':'<div class="act dn-add"><button class="btn sm" data-vadd="grid">'+IC.plus+'Blok kotak</button><button class="btn sm" data-vadd="arc">'+IC.plus+'Tribun lengkung</button></div>')+
+    '</div></div><div class="card dn-prev"><div class="card-h"><div><h3>Pratinjau</h3><p id="vstat"></p></div></div><div class="card-b"><div id="vsvg"></div><p class="note">'+(ro?'Denah ini berasal dari gambar arsitek. Duplikat untuk membuat versi yang bisa diubah.':'Klik kursi untuk menghapus/mengembalikannya (mis. untuk lorong, tiang, atau kursi kamera). Baris 1 = paling dekat panggung; nomor kursi dari kiri ke kanan pada denah. Kursi merah saling bertumpuk.')+'</p></div></div></div>';
+  }
+  function secForms(){
+    var ro=ED.locked;
+    return ED.sectors.map(function(sc,i){
+      var p=sc.p||{},n=secSeats(sc).length,f=function(k,l,at){return fld("vp-"+i+"-"+k,l,p[k],"",'type="number" data-vp="'+i+'" data-k="'+k+'" '+(at||""))};
+      var body=sc.shape==="grid"?f("rows","Jumlah baris",'min="1" max="99"')+f("cols","Kursi per baris",'min="1" max="200"')+f("add","Tambah kursi tiap baris",'min="-10" max="10"')+f("x","Posisi kiri–kanan",'step="5"')+f("y","Jarak dari panggung",'step="5"')+f("rot","Putar (derajat)",'min="-180" max="180" step="5"')+f("gap","Jarak antar kursi",'min="6" max="40"')+f("rowGap","Jarak antar baris",'min="6" max="40"')
+        :sc.shape==="arc"?f("rows","Jumlah baris",'min="1" max="99"')+f("cols","Kursi per baris (0 = otomatis)",'min="0" max="300"')+f("add","Tambah kursi tiap baris",'min="-10" max="10"')+f("radius","Jarak dari panggung",'min="20" step="10"')+f("a1","Sudut kiri (derajat)",'min="-180" max="180" step="5"')+f("a2","Sudut kanan (derajat)",'min="-180" max="180" step="5"')+f("gap","Jarak antar kursi",'min="6" max="40"')+f("rowGap","Jarak antar baris",'min="6" max="40"')
+        :'<p class="note full">Bentuk tetap (dari gambar). Kursi bisa dihapus dengan klik di pratinjau.</p>';
+      return '<details class="dn-sec"'+(i===EDSEL?' open':'')+' data-si="'+i+'"><summary><b>'+esc(sc.id)+'</b> '+esc(sc.name)+'<small> · '+({grid:"blok kotak",arc:"tribun lengkung",fixed:"bentuk tetap"})[sc.shape]+' · <span data-vn="'+i+'">'+n+'</span> kursi</small></summary><div class="fg">'+
+        fld("vi-"+i,"Kode (1–4 huruf/angka)",sc.id,"",'maxlength="4" data-vid="'+i+'"'+(ro?" disabled":""))+fld("vm-"+i,"Nama sektor",sc.name,"",'maxlength="40" data-vnm="'+i+'"'+(ro?" disabled":""))+
+        (ro?'':body+'<div class="fld full act">'+((sc.skip||[]).length&&sc.shape!=="fixed"?'<button class="btn sm" data-vrst="'+i+'">Kembalikan '+sc.skip.length+' kursi</button>':'')+'<button class="btn sm" data-vdup2="'+i+'">Duplikat sektor</button><button class="btn sm" data-vmir="'+i+'">Cermin kiri–kanan</button><button class="btn sm del" data-vrm="'+i+'">Hapus sektor</button></div>')+
+      '</div></details>';
+    }).join("")||'<p class="note">Belum ada sektor. Tambah blok kotak atau tribun lengkung.</p>';
+  }
+  var PALV=["#465FFF","#D9A400","#12B76A","#F04438","#7A5AF8","#0BA5EC","#EE46BC","#B8692E","#667085","#0E9F96"];
+  function drawDenah(){
+    if(!$("vsvg"))return;
+    var all=[],R=+ED.seatR||5,bad=overlaps(ED),h='',tot=0,nb=0;
+    ED.sectors.forEach(function(sc,si){var s=secSeats(sc);s.forEach(function(q){all.push(q)});});
+    var vb=ED.viewBox&&ED.locked?ED.viewBox:vbOf(ED,all.concat([].concat.apply([],ED.sectors.map(genSec))));
+    var S=ED.stage||{};
+    if(ED.buildingR)h+='<circle r="'+ED.buildingR+'" fill="none" stroke="var(--line)" stroke-width="3"/>';
+    if(ED.floorR)h+='<circle r="'+ED.floorR+'" fill="none" stroke="var(--line)" stroke-width="2"/>';
+    if(S.rect)h+='<rect x="'+S.rect[0]+'" y="'+S.rect[1]+'" width="'+S.rect[2]+'" height="'+S.rect[3]+'" rx="10" fill="var(--line)"/><text x="'+(S.rect[0]+S.rect[2]/2)+'" y="'+(S.rect[1]+S.rect[3]/2+7)+'" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">STAGE</text>';
+    else if(S.r){var bw=Math.sqrt(S.r*S.r-S.edge*S.edge).toFixed(1);h+='<path d="M-'+bw+' '+S.edge+'A'+S.r+' '+S.r+' 0 0 0 '+bw+' '+S.edge+'Z" fill="var(--line)"/>'}
+    ED.sectors.forEach(function(sc,si){
+      var col=PALV[si%PALV.length],sk={};(sc.skip||[]).forEach(function(k){sk[k]=1});
+      var g=genSec(sc),live=g.filter(function(q){return !sk[q[0]+"-"+q[1]]});
+      g.forEach(function(q){var k=q[0]+"-"+q[1],off=sk[k],b=!off&&bad[si+":"+k];if(b)nb++;
+        h+='<circle cx="'+q[2]+'" cy="'+q[3]+'" r="'+R+'" data-s="'+si+'" data-k="'+k+'" fill="'+(off?'none':b?'#F04438':col)+'" stroke="'+(off?'var(--muted)':'none')+'" stroke-dasharray="'+(off?'2 2':'')+'" opacity="'+(si===EDSEL||off?1:.75)+'"><title>'+esc(sc.id)+' · baris '+q[0]+' · no. '+q[1]+(off?' (dihapus)':'')+'</title></circle>'});
+      tot+=live.length;
+      if(live.length){var cx=0,my=1e9;live.forEach(function(q){cx+=q[2];my=Math.min(my,q[3])});h+='<text x="'+(cx/live.length).toFixed(1)+'" y="'+(my-R-8).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">'+esc(sc.id)+'</text>'}
+    });
+    $("vsvg").innerHTML='<svg class="dn-svg" viewBox="'+vb.join(" ")+'" role="img" aria-label="Pratinjau denah '+esc(ED.name)+'">'+h+'</svg>';
+    $("vstat").textContent=ED.sectors.length+" sektor · "+tot.toLocaleString("id-ID")+" kursi"+(nb?" · "+nb+" kursi bertumpuk":"");
+    ED.sectors.forEach(function(sc,i){var e=document.querySelector('[data-vn="'+i+'"]');if(e)e.textContent=secSeats(sc).length});
+  }
+  var DNRAF=0;function redrawDenah(){cancelAnimationFrame(DNRAF);DNRAF=requestAnimationFrame(drawDenah)}
+  function refreshSecs(){var y=window.scrollY;$("vsecs").innerHTML=secForms();drawDenah();window.scrollTo(0,y)}
+  function nextSecId(){var used={};ED.sectors.forEach(function(s){used[s.id]=1});for(var c=65;c<91;c++)if(!used[String.fromCharCode(c)])return String.fromCharCode(c);var k=1;while(used["S"+k])k++;return "S"+k}
+  function initDenah(){
+    if(!ED||!$("vsvg"))return;
+    drawDenah();
+    $("vsvg").onclick=function(x){var c=x.target.closest("circle[data-k]");if(!c||ED.locked)return;var sc=ED.sectors[+c.dataset.s],k=c.dataset.k,l=sc.skip=sc.skip||[],j=l.indexOf(k);if(j>-1)l.splice(j,1);else l.push(k);EDSEL=+c.dataset.s;if(sc.shape==="fixed")drawDenah();else refreshSecs()};
+    var f=document.querySelector(".dn-form");
+    f.addEventListener("input",function(x){var t=x.target,d=t.dataset;
+      if(d.vp!=null){var sc=ED.sectors[+d.vp];sc.p[d.k]=t.value===""?0:+t.value;redrawDenah()}
+      else if(d.vid!=null){ED.sectors[+d.vid].id=t.value.toUpperCase().replace(/[^A-Z0-9]/g,"");redrawDenah()}
+      else if(d.vnm!=null)ED.sectors[+d.vnm].name=t.value;
+      else if(t.id==="vn")ED.name=t.value;else if(t.id==="vc")ED.city=t.value;
+      else if(t.id==="vsr"){ED.seatR=+t.value||5;redrawDenah()}
+      else if(t.id==="vsw"||t.id==="vsd"){var w=+$("vsw").value||300,dd=+$("vsd").value||60;ED.stage.rect=[-w/2,0,w,dd];redrawDenah()}
+    });
+    f.addEventListener("toggle",function(x){if(x.target.open&&x.target.dataset.si!=null){EDSEL=+x.target.dataset.si;redrawDenah()}},true);
+    f.addEventListener("click",function(x){var b=x.target.closest("button");if(!b)return;var d=b.dataset,sc;
+      if(d.vadd){var id=nextSecId(),p=JSON.parse(JSON.stringify(DEFP[d.vadd]));
+        var all=[].concat.apply([],ED.sectors.map(secSeats));if(d.vadd==="grid"&&all.length)p.y=Math.round(-Math.min.apply(null,all.map(function(q){return q[3]}))+40);if(d.vadd==="arc"&&all.length)p.radius=Math.round(Math.max.apply(null,all.map(function(q){return Math.hypot(q[2],q[3])}))+40);
+        ED.sectors.push({id:id,name:"Sektor "+id,shape:d.vadd,p:p,skip:[]});EDSEL=ED.sectors.length-1;refreshSecs()}
+      else if(d.vrm!=null){sc=ED.sectors[+d.vrm];confirmBox("Hapus sektor "+esc(sc.id)+"?",secSeats(sc).length+" kursi di sektor ini akan dihapus dari denah.","Hapus sektor",function(){ED.sectors.splice(+d.vrm,1);EDSEL=0;refreshSecs()})}
+      else if(d.vrst!=null){ED.sectors[+d.vrst].skip=[];refreshSecs()}
+      else if(d.vdup2!=null||d.vmir!=null){var src=ED.sectors[+(d.vdup2!=null?d.vdup2:d.vmir)],c=JSON.parse(JSON.stringify(src));c.id=nextSecId();c.name="Sektor "+c.id;
+        if(d.vmir!=null){if(c.shape==="grid"){c.p.x=-(+c.p.x||0);c.p.rot=-(+c.p.rot||0)}else if(c.shape==="arc"){var a1=c.p.a1;c.p.a1=-c.p.a2;c.p.a2=-a1}else c._base=c._base.map(function(q){return [q[0],q[1],-q[2],q[3]]});c.skip=[]}
+        else if(c.shape==="grid")c.p.x=(+c.p.x||0)+40;
+        ED.sectors.push(c);EDSEL=ED.sectors.length-1;refreshSecs()}
+    });
+    $("vcancel").onclick=function(){ED=null;route()};
+    if($("vsave"))$("vsave").onclick=saveDenah;
+  }
+  function saveDenah(){
+    var name=String(ED.name||"").trim(),ids={},err="";
+    if(!name)err="Nama venue wajib diisi.";
+    else if(!ED.sectors.length)err="Tambahkan minimal 1 sektor.";
+    else ED.sectors.some(function(sc){if(!/^[A-Z0-9]{1,4}$/.test(sc.id))err="Kode sektor \""+sc.id+"\" harus 1–4 huruf/angka.";else if(ids[sc.id])err="Kode sektor "+sc.id+" dipakai dua kali.";else if(!secSeats(sc).length)err="Sektor "+sc.id+" tidak punya kursi.";ids[sc.id]=1;return !!err});
+    if(err)return toast(err,true);
+    var nb=Object.keys(overlaps(ED)).length;
+    function go(){
+      var v=JSON.parse(JSON.stringify(ED)),all=[];v.name=name;
+      v.sectors=v.sectors.map(function(sc){var s=secSeats(sc);all=all.concat(s);var o={id:sc.id,name:String(sc.name||"").trim()||"Sektor "+sc.id,shape:sc.shape,seats:s};
+        if(sc.shape!=="fixed"){o.p=sc.p;o.skip=sc.skip||[]}if(sc.balcony)o.balcony=true;
+        var cx=0,my=1e9;s.forEach(function(q){cx+=q[2];my=Math.min(my,q[3])});o.label=[Math.round(cx/s.length),Math.round(my-(+v.seatR||5)-10)];return o});
+      if(!v.locked||!v.viewBox)v.viewBox=vbOf(v,all);
+      if(!v.buildingR){delete v.floorR;delete v.balconyWallR;delete v.stairs}
+      D.venues=venues().slice();var wasAct=EDI>-1&&actVen()&&actVen().id===v.id;
+      if(EDI>-1)D.venues[EDI]=v;else D.venues.push(v);
+      if(wasAct){D.event.venue=v.name;if(v.city)D.event.city=v.city}
+      save("Denah "+v.name+" disimpan ("+all.length.toLocaleString("id-ID")+" kursi).").then(function(ok){if(ok){ED=null;D=BOTB.load();route()}});
+    }
+    if(nb)confirmBox("Ada "+nb+" kursi bertumpuk","Kursi merah di pratinjau saling menimpa. Simpan tetap?","Simpan tetap",go);else go();
+  }
+  function useVenue(i){
+    var v=venues()[i],act=D.orders.filter(function(o){return o.s!=="batal"&&(o.seats||[]).length}).length;
+    var ids={};v.sectors.forEach(function(s){ids[s.id]=1});
+    var keep=D.tiers.filter(function(t){return (t.sectors||[]).some(function(s){return ids[s]})}).length;
+    confirmBox("Pakai denah "+esc(v.name)+"?",'Halaman beli tiket akan memakai denah ini ('+venSeats(v).toLocaleString("id-ID")+' kursi). Sektor kategori yang tidak ada di denah ini akan dilepas'+(keep?'':', jadi petakan ulang sektor di Kategori Tiket')+'.'+(act?' <b>Perhatian: ada '+act+' pesanan aktif dengan nomor kursi di denah sebelumnya.</b>':''),"Pakai denah",function(){
+      D.event.venueId=v.id;D.event.venue=v.name;if(v.city)D.event.city=v.city;
+      D.tiers.forEach(function(t){t.sectors=(t.sectors||[]).filter(function(s){return ids[s]})});
+      save("Denah "+v.name+" sekarang dipakai konser.").then(function(){D=BOTB.load();route()});
+    });
+  }
+  var V={denah:vDenah,gelang:vGelang,layout:vLayout,dashboard:vDashboard,pesanan:vPesanan,kategori:vKategori,event:vEvent,pembeli:vPembeli,beranda:vBeranda,detail:vDetail,snk:vSnk,pengaturan:vPengaturan};
+  var T={denah:"Denah Venue",gelang:"Penukaran Gelang",layout:"Layout Beranda",dashboard:"Dashboard",pesanan:"Pesanan",kategori:"Kategori Tiket",event:"Event",pembeli:"Pembeli",beranda:"Konten Beranda",detail:"Detail Konser",snk:"Syarat & Ketentuan",pengaturan:"Pengaturan"};
   function route(){
     var c=cur();
+    if(c!=="denah")ED=null;
     renderNav();
     $("view").innerHTML=V[c]();
     document.title=T[c]+" – Admin Battle of the Bands";
@@ -490,6 +688,7 @@ function boot(ME){
     if($("pvf"))fitPv();
     if(c!=="gelang"&&GSTREAM){GSTREAM.getTracks().forEach(function(t){t.stop()});GSTREAM=null}
     if(c==="gelang")initGelang();
+    if(c==="denah")initDenah();
     document.body.classList.remove("open");
   }
   window.addEventListener("hashchange",function(){SEL={};OP=1;route();window.scrollTo(0,0)});
@@ -515,7 +714,12 @@ function boot(ME){
   });
   view.addEventListener("click",function(x){
     var b=x.target.closest("button,[data-pg]");if(!b)return;var ds=b.dataset,i;
-    if(ds.view)viewOrder(ds.view);
+    if(b.id==="vnew")newVenue();
+    else if(ds.vedit!=null)openEditor(venues()[+ds.vedit],+ds.vedit);
+    else if(ds.vdup!=null){var vv=JSON.parse(JSON.stringify(venues()[+ds.vdup]));vv.name=vv.name+" (salinan)";vv.id=venId(vv.name);delete vv.locked;openEditor(vv,-1)}
+    else if(ds.vuse!=null)useVenue(+ds.vuse);
+    else if(ds.vdel!=null){var dv=venues()[+ds.vdel];confirmBox("Hapus denah "+esc(dv.name)+"?",venSeats(dv).toLocaleString("id-ID")+" kursi di denah ini akan dihapus permanen.","Hapus denah",function(){D.venues=venues().filter(function(x){return x!==dv});save("Denah "+dv.name+" dihapus.").then(function(){D=BOTB.load();route()})})}
+    else if(ds.view)viewOrder(ds.view);
     else if(ds.del){var o=D.orders[findOrder(ds.del)];confirmBox("Hapus pesanan "+esc(o.id)+"?","Pesanan atas nama "+esc(o.n)+" ("+rp(total(o))+") akan dihapus permanen. Kursinya kembali tersedia.","Hapus pesanan",function(){D.orders.splice(findOrder(o.id),1);delete SEL[o.id];save("Pesanan "+o.id+" dihapus.");route()})}
     else if(ds.pg){var p=+ds.pg;if(p>=1){OP=p;drawOrders()}}
     else if(ds.bulk){

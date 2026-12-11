@@ -298,3 +298,19 @@ body.locked .sb,body.locked .main,body.locked .scrim{display:none}
 .sb-bar i{display:block;height:100%;border-radius:999px}
 .sb-v{color:var(--muted);text-align:right}.sb-v b{color:var(--ink)}
 .btn.sm{height:32px;padding:0 12px;font-size:13px}
+/* denah venue */
+.denah{display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:24px;align-items:start}
+.dn-prev{position:sticky;top:90px}
+.dn-svg{width:100%;height:auto;max-height:72vh;display:block;color:var(--ink);background:var(--bg);border-radius:12px;cursor:pointer}
+.dn-svg circle[data-k]:hover{stroke:var(--ink);stroke-width:1.5}
+.dn-h{margin:26px 0 10px;font-size:15px}
+.dn-sec{border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.dn-sec summary{cursor:pointer;padding:12px 14px;list-style-position:inside}
+.dn-sec summary small{color:var(--muted)}
+.dn-sec[open] summary{border-bottom:1px solid var(--line)}
+.dn-sec .fg{padding:14px;gap:12px}
+.dn-sec .fld input{height:38px}
+.dn-sec .act{flex-wrap:wrap;gap:8px}
+.dn-add{margin-top:10px;gap:8px}
+.btn.sm.del{color:var(--err)}
+@media (max-width:1100px){.denah{grid-template-columns:1fr}.dn-prev{position:static;order:-1}}

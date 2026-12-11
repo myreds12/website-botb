@@ -61,10 +61,16 @@ CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT N
 `);
 for (const col of ["supporter TEXT NOT NULL DEFAULT ''", "nik TEXT NOT NULL DEFAULT ''", "phone TEXT NOT NULL DEFAULT ''", "access_key TEXT NOT NULL DEFAULT ''", "redeemed TEXT NOT NULL DEFAULT '[]'", "mail TEXT NOT NULL DEFAULT '{}'"])
   try { db.exec("ALTER TABLE orders ADD COLUMN " + col); } catch { /* kolom sudah ada */ }
-const CONFIG_KEYS = ["site", "event", "tiers", "events", "tnc", "layout"];
+const CONFIG_KEYS = ["site", "event", "tiers", "events", "tnc", "layout", "venues"];
 const getKV = k => { const r = db.prepare("SELECT value FROM kv WHERE key=?").get(k); return r ? JSON.parse(r.value) : null; };
 const setKV = (k, v) => db.prepare("INSERT INTO kv(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(k, JSON.stringify(v));
 const SEED = JSON.parse(fs.readFileSync(path.join(ROOT, "seed.json"), "utf8"));
+/* denah bawaan: Balai Sarbini dari gambar arsitek (shared/venue-sarbini.json) */
+if (!SEED.venues) {
+  const vs = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "venue-sarbini.json"), "utf8"));
+  SEED.venues = [{ id: "balai-sarbini", name: vs.name, city: "Jakarta", locked: true, ...vs, sectors: vs.sectors.map(x => ({ ...x, shape: "fixed" })) }];
+}
+SEED.event = { ...SEED.event, venueId: SEED.event.venueId || SEED.venues[0].id };
 const jktDate = (ts = Date.now()) => new Date(ts + 7 * 3600e3).toISOString().slice(0, 10);
 
 function seed(withOrders) {
@@ -108,13 +114,22 @@ function sweep() {
 }
 setInterval(sweep, 60e3).unref();
 
-/* ================= kursi & kuota =================
-   Denah Balai Sarbini (shared/venue-sarbini.json): 1.218 kursi, ID kursi "SEKTOR-BARIS-NOMOR" (mis. A-3-7).
-   Tiap kategori tiket memiliki daftar sektor (tiers[].sectors). Satu kursi hanya bisa dimiliki satu pesanan aktif. */
-const VENUE = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "venue-sarbini.json"), "utf8"));
-const SEAT_SECTOR = new Map();
-for (const sc of VENUE.sectors) for (const [r, n] of sc.seats) SEAT_SECTOR.set(`${sc.id}-${r}-${n}`, sc.id);
-const SECTOR_IDS = VENUE.sectors.map(x => x.id);
+/* ================= denah, kursi & kuota =================
+   Denah disimpan di database (kv "venues", dibuat di Admin > Denah Venue). Konser memakai denah event.venueId.
+   ID kursi "SEKTOR-BARIS-NOMOR" (mis. A-3-7). Tiap kategori tiket memiliki daftar sektor (tiers[].sectors).
+   Satu kursi hanya bisa dimiliki satu pesanan aktif. */
+if (!getKV("venues")) { setKV("venues", SEED.venues); console.log("[db] denah Balai Sarbini ditambahkan ke daftar denah"); }
+if (!(getKV("event") || {}).venueId) setKV("event", { ...(getKV("event") || {}), venueId: getKV("venues")[0].id });
+function activeVenue() {
+  const ev = getKV("event") || {}, vs = getKV("venues") || [];
+  return vs.find(v => v.id === ev.venueId) || vs[0] || { id: "", name: "", sectors: [] };
+}
+function seatIndex(v = activeVenue()) {
+  const m = new Map();
+  for (const sc of v.sectors || []) for (const [r, n] of sc.seats || []) m.set(`${sc.id}-${r}-${n}`, sc);
+  return m;
+}
+const SECTOR_RE = /^[A-Z0-9]{1,4}$/;
 function demoTaken(seat) { // kursi "terisi" dekoratif untuk demo (sama dengan tampilan di website)
   if (!DEMO_SEATS) return false;
   const s = "jkt" + seat; let h = 2166136261;
@@ -225,10 +240,11 @@ function applyInvoice(o, inv) {
    Tiap kursi = 1 e-ticket. Isi QR: "<ID>-<n>.<tanda tangan>" (HMAC), diperiksa saat penukaran gelang di venue. */
 const TICKET_SECRET = getKV("ticketSecret") || (() => { const k = crypto.randomBytes(32).toString("hex"); setKV("ticketSecret", k); return k; })();
 const ticketSig = code => crypto.createHmac("sha256", TICKET_SECRET).update(code).digest("base64url").replace(/[-_]/g, "").slice(0, 8).toUpperCase();
-function seatLabel(id) {
+function seatLabel(id, v) {
   const p = String(id || "").split("-");
   if (p.length !== 3) return id || "";
-  return (/^B[A-Z]$/.test(p[0]) ? "Balkon " + p[0][1] : "Sektor " + p[0]) + " · baris " + p[1] + " · no. " + p[2];
+  const sc = ((v || activeVenue()).sectors || []).find(x => x.id === p[0]);
+  return (sc ? sc.name : "Sektor " + p[0]) + " · baris " + p[1] + " · no. " + p[2];
 }
 function tickets(o) {
   const red = new Map((o.rd || []).map(r => [r.n, r.at]));
@@ -330,6 +346,50 @@ function smtpSend({ to, subject, html, text }) {
   });
 }
 
+/* ================= denah venue (dari Admin > Denah Venue) ================= */
+function cleanVenues(v) {
+  if (!Array.isArray(v) || !v.length) fail(400, "Minimal harus ada 1 denah.");
+  if (v.length > 30) fail(400, "Maksimal 30 denah.");
+  const ids = new Set(), num = (x, d = 0) => (Number.isFinite(+x) ? Math.round(+x * 10) / 10 : d);
+  let total = 0;
+  return v.map(x => {
+    const id = str(x.id, 40), name = str(x.name, 60) || "Denah";
+    if (!/^[a-z0-9-]{2,40}$/.test(id) || ids.has(id)) fail(400, `ID denah "${id}" tidak valid atau dobel.`);
+    ids.add(id);
+    const sids = new Set();
+    const sectors = (Array.isArray(x.sectors) ? x.sectors : []).slice(0, 80).map(sc => {
+      const sid = str(sc.id, 4).toUpperCase();
+      if (!SECTOR_RE.test(sid) || sids.has(sid)) fail(400, `Kode sektor "${sid}" di denah ${name} harus 1-4 huruf/angka dan tidak boleh dobel.`);
+      sids.add(sid);
+      const seen = new Set();
+      const seats = (Array.isArray(sc.seats) ? sc.seats : []).filter(q => Array.isArray(q) && q.length >= 4)
+        .map(q => [Math.floor(+q[0]), Math.floor(+q[1]), num(q[2]), num(q[3])])
+        .filter(q => q[0] >= 1 && q[0] <= 99 && q[1] >= 1 && q[1] <= 999 && !seen.has(q[0] + "-" + q[1]) && seen.add(q[0] + "-" + q[1]));
+      total += seats.length;
+      const o = { id: sid, name: str(sc.name, 40) || "Sektor " + sid, shape: ["grid", "arc", "fixed"].includes(sc.shape) ? sc.shape : "fixed", seats };
+      if (Array.isArray(sc.label)) o.label = [num(sc.label[0]), num(sc.label[1])];
+      if (sc.p && typeof sc.p === "object") o.p = Object.fromEntries(Object.entries(sc.p).slice(0, 20).map(([k, val]) => [str(k, 12), num(val)]));
+      if (Array.isArray(sc.skip)) o.skip = sc.skip.slice(0, 5000).map(q => str(q, 8));
+      if (sc.balcony) o.balcony = true;
+      return o;
+    });
+    if (total > 30000) fail(400, "Total kursi semua denah terlalu banyak (maks. 30.000).");
+    const o = { id, name, city: str(x.city, 40), sectors };
+    for (const k of ["seatR", "floorR", "buildingR", "balconyWallR"]) if (x[k] != null) o[k] = num(x[k]);
+    if (Array.isArray(x.viewBox) && x.viewBox.length === 4) o.viewBox = x.viewBox.map(n => num(n));
+    if (x.stage && typeof x.stage === "object") {
+      o.stage = {};
+      if (x.stage.r != null) o.stage.r = num(x.stage.r);
+      if (x.stage.edge != null) o.stage.edge = num(x.stage.edge);
+      if (Array.isArray(x.stage.rect)) o.stage.rect = x.stage.rect.slice(0, 4).map(n => num(n));
+    }
+    if (Array.isArray(x.stairs)) o.stairs = x.stairs.slice(0, 40).map(q => [num(q[0]), num(q[1])]);
+    if (x.source) o.source = str(x.source, 120);
+    if (x.locked) o.locked = true;
+    return o;
+  });
+}
+
 /* ================= validasi pesanan ================= */
 function buildOrder(b, { admin } = {}) {
   sweep();
@@ -353,9 +413,9 @@ function buildOrder(b, { admin } = {}) {
   if (!admin || (Array.isArray(b.seats) && b.seats.length)) {
     seats = [...new Set((Array.isArray(b.seats) ? b.seats : []).map(s => str(s, 12).toUpperCase()))];
     if (seats.length !== q) fail(400, "Jumlah kursi harus sama dengan jumlah tiket.");
-    const allowed = new Set(t.sectors || []), taken = bookedSet();
+    const allowed = new Set(t.sectors || []), taken = bookedSet(), SEATS = seatIndex();
     for (const s of seats) {
-      if (!SEAT_SECTOR.has(s) || !allowed.has(SEAT_SECTOR.get(s))) fail(400, `Kursi ${s} tidak termasuk kategori ${t.name}.`);
+      if (!SEATS.has(s) || !allowed.has(SEATS.get(s).id)) fail(400, `Kursi ${s} tidak termasuk kategori ${t.name}.`);
       if (taken.has(s) || demoTaken(s)) fail(409, `Kursi ${s} sudah dipesan orang lain. Pilih kursi lain.`);
     }
   }
@@ -369,7 +429,8 @@ const mask = (v, a, b) => { v = String(v || ""); return v.length > a + b ? v.sli
 function publicOrder(o) {
   if (!o) return o;
   const { key, mail, rd, ...rest } = o;
-  return { ...rest, nik: mask(o.nik, 4, 2), ph: mask(o.ph, 4, 3), pay: { ...o.pay }, mailSent: !!(mail && (mail.sentAt || mail.outbox)), tickets: o.s === "lunas" ? tickets(o) : [] };
+  const v = activeVenue();
+  return { ...rest, seatLabels: (o.seats || []).map(x => seatLabel(x, v)), nik: mask(o.nik, 4, 2), ph: mask(o.ph, 4, 3), pay: { ...o.pay }, mailSent: !!(mail && (mail.sentAt || mail.outbox)), tickets: o.s === "lunas" ? tickets(o) : [] };
 }
 function orderKeyOk(o, url) {
   const k = Buffer.from(String(url.searchParams.get("key") || "")), want = Buffer.from(o.key || "");
@@ -384,8 +445,8 @@ async function api(req, res, url) {
   /* ---- publik ---- */
   if (p === "/api/config" && M === "GET") return send(res, 200, { xendit: !!KEY, mode: MODE, simulation: ALLOW_SIM, holdMinutes: HOLD_MIN });
   if (p === "/api/public" && M === "GET") {
-    const d = {}; for (const k of CONFIG_KEYS) d[k] = getKV(k);
-    d.sold = soldMap(); d.booked = [...bookedSet()]; d.demoSeats = DEMO_SEATS;
+    const d = {}; for (const k of CONFIG_KEYS) if (k !== "venues") d[k] = getKV(k);
+    d.venue = activeVenue(); d.sold = soldMap(); d.booked = [...bookedSet()]; d.demoSeats = DEMO_SEATS;
     return send(res, 200, d);
   }
   if (p === "/api/orders" && M === "POST") {
@@ -490,9 +551,11 @@ async function api(req, res, url) {
       if (["site", "event", "tnc", "layout"].includes(k) && (typeof v !== "object" || !v || Array.isArray(v))) fail(400, k + " harus berupa objek.");
       if (k === "tiers") {
         const old = getKV("tiers") || [];
-        v = old.map(o => { const n = v.find(x => x.key === o.key) || o; return { key: o.key, name: str(n.name, 40) || o.name, desc: str(n.desc, 200), p: Math.max(0, Math.round(+n.p || 0)), col: /^#[0-9a-f]{6}$/i.test(n.col) ? n.col : o.col, status: ["Tersedia", "Tersisa sedikit", "Habis"].includes(n.status) ? n.status : o.status, quota: Math.max(0, Math.floor(+n.quota || 0)), sectors: Array.isArray(n.sectors) ? [...new Set(n.sectors.filter(x => SECTOR_IDS.includes(x)))] : (o.sectors || []) }; });
+        v = old.map(o => { const n = v.find(x => x.key === o.key) || o; return { key: o.key, name: str(n.name, 40) || o.name, desc: str(n.desc, 200), p: Math.max(0, Math.round(+n.p || 0)), col: /^#[0-9a-f]{6}$/i.test(n.col) ? n.col : o.col, status: ["Tersedia", "Tersisa sedikit", "Habis"].includes(n.status) ? n.status : o.status, quota: Math.max(0, Math.floor(+n.quota || 0)), sectors: Array.isArray(n.sectors) ? [...new Set(n.sectors.map(x => String(x)).filter(x => SECTOR_RE.test(x)))] : (o.sectors || []) }; });
         for (const t of v) db.prepare("UPDATE orders SET tier_name=? WHERE tier_key=?").run(t.name, t.key);
       }
+      if (k === "venues") { v = cleanVenues(v); const ev = getKV("event") || {}; if (ev.venueId && !v.some(x => x.id === ev.venueId)) fail(400, "Denah yang sedang dipakai konser tidak boleh dihapus."); }
+      if (k === "event" && v.venueId && !(getKV("venues") || []).some(x => x.id === v.venueId)) fail(400, "Denah yang dipilih tidak ditemukan.");
       if (k === "layout" && v.hero && typeof v.hero.img === "string" && v.hero.img.startsWith("data:image/")) {
         const mm = v.hero.img.match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/);
         if (!mm) fail(400, "Format gambar tidak didukung (pakai JPG, PNG, atau WEBP).");
@@ -571,7 +634,7 @@ async function api(req, res, url) {
       if (!d || !Array.isArray(d.orders) || !Array.isArray(d.tiers) || !d.tnc) fail(400, "File cadangan tidak valid.");
       db.exec("BEGIN");
       try {
-        for (const k of CONFIG_KEYS) if (d[k] != null) setKV(k, d[k]);
+        for (const k of CONFIG_KEYS) if (d[k] != null) setKV(k, k === "venues" ? cleanVenues(d[k]) : d[k]);
         db.exec("DELETE FROM orders");
         for (const o of d.orders) insertOrder({ ...o, n: str(o.n, 100), e: str(o.e, 254), t: str(o.t, 40), q: +o.q | 0, p: +o.p | 0, s: ["lunas", "menunggu", "batal"].includes(o.s) ? o.s : "batal", sp: str(o.sp, 40), nik: str(o.nik, 16), ph: str(o.ph, 15), rd: Array.isArray(o.rd) ? o.rd : [], mail: o.mail || { queued: Date.now(), imported: true }, pay: o.pay || {} }, (o.pay && o.pay.created) || Date.now());
         db.exec("COMMIT");

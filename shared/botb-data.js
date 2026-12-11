@@ -4,7 +4,7 @@
    - BOTB.load()                   salinan data terakhir (sinkron)
    - BOTB.save(d)                  kirim perubahan ke server (Promise true/false), lalu event "botb:sync" */
 (function(){
-  var CONFIG=["site","event","tiers","events","tnc","layout"];
+  var CONFIG=["venues","site","event","tiers","events","tnc","layout"];
   var cache=null,snap=null,admin=false,queue=Promise.resolve();
   function clone(o){return JSON.parse(JSON.stringify(o))}
   function api(method,url,body){

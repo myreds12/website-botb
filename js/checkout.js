@@ -59,7 +59,7 @@
     return '<aside class="card sum"><div class="card-h"><h2>Ringkasan pesanan</h2><p>Order '+esc(O.id)+'</p></div><div class="card-b">'+
       '<div class="ev"><img src="img/poster.jpg" alt=""><div><b>'+esc(EV.name)+'</b><small>'+esc(EV.date)+'<br>'+esc(EV.time)+'<br>'+esc(EV.venue)+', '+esc(EV.city)+'</small></div></div>'+
       '<dl><dt>Pembeli</dt><dd>'+esc(O.n)+'</dd>'+(O.nik?'<dt>No. KTP</dt><dd>'+esc(O.nik)+'</dd>':'')+(O.ph?'<dt>No. HP</dt><dd>'+esc(O.ph)+'</dd>':'')+'<dt>Email</dt><dd>'+esc(O.e)+'</dd>'+(O.sp?'<dt>Pendukung</dt><dd>'+esc(O.sp)+'</dd>':'')+'<dt>Kategori</dt><dd>'+esc(O.t)+'</dd>'+
-      (O.seats&&O.seats.length?'<dt>Kursi</dt><dd>'+O.seats.map(function(x){return esc(seatName(x))}).join("<br>")+'</dd>':'')+
+      (O.seats&&O.seats.length?'<dt>Kursi</dt><dd>'+O.seats.map(function(x,i){return esc((O.seatLabels&&O.seatLabels[i])||seatName(x))}).join("<br>")+'</dd>':'')+
       '<dt>Harga</dt><dd>'+esc(O.q)+' × '+rp(O.p)+'</dd></dl>'+
       '<div class="tot"><span>Total bayar</span><b>'+rp(O.p*O.q)+'</b></div>'+
       '<p class="inv">ID invoice: '+esc(O.pay.inv)+'</p></div></aside>';

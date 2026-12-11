@@ -18,7 +18,7 @@ BOTB/
 └── shared/
     ├── botb-data.js        Klien API yang dipakai website & admin
     ├── qr.js               Pembuat QR Code (dipakai server untuk email & browser untuk e-ticket)
-    └── venue-sarbini.json  Denah Balai Sarbini: 1.218 kursi (sektor, baris, nomor, posisi)
+    └── venue-sarbini.json  Denah awal Balai Sarbini: 1.218 kursi (disalin ke database saat pertama jalan)
 ```
 
 Denah kursi diambil dari gambar arsitek *Seating Layout Main Hall*. ID kursi berformat `SEKTOR-BARIS-NOMOR`, misalnya `A-3-7` (baris 1 paling dekat panggung). Untuk balkon dipakai kode `BA`, `BB`, `BF`, dan `BG`. Sektor tiap kategori tiket diatur di Admin › Kategori Tiket.
@@ -113,13 +113,28 @@ server {
 1. **Beranda** › *Beli tiket*.
 2. **Pendukung:** Bulungan / Teladan / Mahakam / Umum (diambil dari nama tim di Konten Beranda).
 3. **Kategori:** Platinum / Gold / Silver / Bronze. Harga, kuota, dan sektor diatur di Admin › Kategori Tiket.
-4. **Kursi:** denah Balai Sarbini menyorot sektor kategori terpilih. Pembeli memilih sampai 6 kursi.
+4. **Kursi:** denah aktif (Admin › Denah Venue) menyorot sektor kategori terpilih. Pembeli memilih sampai 6 kursi.
 5. **Checkout:** ringkasan (harga × jumlah kursi), lalu isi nama, no. KTP (16 digit), no. HP, dan email.
 6. **Pembayaran:** Xendit, atau simulasi lokal di mode test.
 7. **E-ticket:** 1 QR per kursi, tampil di halaman pembayaran dan dikirim ke email. QR berisi kode tiket + tanda tangan HMAC, jadi tidak bisa dipalsukan.
 8. **Penukaran gelang di venue:** Admin › *Penukaran Gelang*. Petugas memindai QR (scanner USB/Bluetooth atau kamera HP), mencocokkan nama & NIK dengan KTP, lalu menekan *Tukar gelang*. QR yang sudah ditukar ditolak bila dipindai lagi.
 
 Halaman pembayaran/e-ticket dilindungi kunci acak di tautan (`checkout.html?order=…&key=…`). NIK dan no. HP disamarkan di halaman pembeli dan tampil lengkap hanya di admin.
+
+### Denah venue (untuk konser berikutnya)
+
+Admin › **Denah Venue** menyimpan banyak denah, sehingga situs yang sama bisa dipakai untuk konser di venue lain.
+
+1. *Buat denah baru* › isi nama venue & kota › pilih template (**Kosong**, **Teater**, atau **Konser hall**). Bisa juga *Duplikat* denah yang ada.
+2. Di editor, tiap sektor diatur dengan parameter, dan pratinjau berubah langsung:
+   - **Blok kotak:** jumlah baris, kursi per baris, tambah kursi tiap baris (untuk blok trapesium), posisi kiri–kanan, jarak dari panggung, sudut putar.
+   - **Tribun lengkung:** jumlah baris, jarak dari panggung, sudut kiri & kanan; kursi per baris otomatis mengikuti panjang lengkung (atau isi angka sendiri).
+   - Klik kursi di pratinjau untuk menghapusnya (lorong, tiang, kursi kamera). Klik lagi untuk mengembalikan.
+   - Tombol *Duplikat sektor* dan *Cermin kiri–kanan* mempercepat denah simetris. Kursi yang bertumpuk tampil merah.
+3. *Simpan denah*, lalu **Pakai untuk konser**. Nama venue & kota di situs ikut berganti.
+4. Petakan sektor ke kategori di Admin › Kategori Tiket. Kuota tidak boleh melebihi kapasitas sektor.
+
+Kode kursi selalu `SEKTOR-BARIS-NOMOR` (baris 1 paling dekat panggung). Denah Balai Sarbini berasal dari gambar arsitek, jadi tidak bisa diubah; duplikat dulu kalau perlu versi lain. Denah yang sedang dipakai tidak bisa dihapus. Ganti denah sebaiknya sebelum penjualan dibuka, karena pesanan lama tetap memakai kode kursi denah sebelumnya.
 
 ### Email e-ticket
 
