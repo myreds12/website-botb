@@ -9,11 +9,7 @@ Promise.all([fetch("shared/venue-sarbini.json?v=1").then(function(r){if(!r.ok)th
     {id:"dps",short:"Bali",name:"Ombak Malam",genre:"Elektronik dan reggae, tepi pantai",date:"Sabtu, 10 April 2027",time:"17.00 WITA",venue:"Pantai Kala Panggung",city:"Denpasar",color:"#3DD6C6",ink:"#0C2A33",stub:"OMBAK MALAM",base:425000,
       lineup:[["Samudra Beat","22.00"],["Nyoman & Garam","20.15"],["Layar Sunyi","18.45"],["DJ Kora","17.30"]]}
   ];
-  var TIERS=[
-    {key:"fest",name:"Festival",desc:"Berdiri, area depan panggung",mult:1,stock:"Tersedia",rows:null},
-    {key:"trib",name:"Tribun",desc:"Pilih kursi sendiri, pandangan luas",mult:1.6,stock:"Tersisa sedikit",rows:["A","B","C","D","E","F"],cols:8},
-    {key:"vip",name:"VIP",desc:"Pilih kursi, lounge, dan merchandise",mult:3.4,stock:"Tersedia",rows:["V","W"],cols:6}
-  ];
+  var TIERS=[];
   var DEF=TIERS;
   var D=BOTB.load();
   /* ---------- denah Balai Sarbini: sektor, baris, kursi (shared/venue-sarbini.json) ---------- */
