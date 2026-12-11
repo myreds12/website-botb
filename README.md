@@ -132,7 +132,7 @@ Admin › **Denah Venue** menyimpan banyak denah, sehingga situs yang sama bisa 
    - Klik kursi di pratinjau untuk menghapusnya (lorong, tiang, kursi kamera). Klik lagi untuk mengembalikan.
    - Tombol *Duplikat sektor* dan *Cermin kiri–kanan* mempercepat denah simetris. Kursi yang bertumpuk tampil merah.
 3. *Simpan denah*, lalu **Pakai untuk konser**. Nama venue & kota di situs ikut berganti.
-4. Petakan sektor ke kategori di Admin › Kategori Tiket. Kuota tidak boleh melebihi kapasitas sektor.
+4. Tentukan kategori langsung di denah: di bawah daftar denah ada kartu **Kategori tiket di denah**. Pilih Platinum / Gold / Silver / Bronze / Tidak dijual, lalu klik sektor di denah (atau pilih lewat daftar sektor), kemudian *Simpan kategori*. Kuota tidak boleh melebihi jumlah kursi; tombol *Samakan kuota dengan jumlah kursi* membantu. Pemetaan yang sama juga bisa diubah lewat Admin › Kategori Tiket.
 
 Kode kursi selalu `SEKTOR-BARIS-NOMOR` (baris 1 paling dekat panggung). Denah Balai Sarbini berasal dari gambar arsitek, jadi tidak bisa diubah; duplikat dulu kalau perlu versi lain. Denah yang sedang dipakai tidak bisa dihapus. Ganti denah sebaiknya sebelum penjualan dibuka, karena pesanan lama tetap memakai kode kursi denah sebelumnya.
 

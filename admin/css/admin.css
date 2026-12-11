@@ -314,3 +314,20 @@ body.locked .sb,body.locked .main,body.locked .scrim{display:none}
 .dn-add{margin-top:10px;gap:8px}
 .btn.sm.del{color:var(--err)}
 @media (max-width:1100px){.denah{grid-template-columns:1fr}.dn-prev{position:static;order:-1}}
+/* pemetaan kategori di denah */
+#mapcard{margin-top:24px}
+#mapcard .card-h{flex-wrap:wrap;gap:12px}
+.brush{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.brush button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:500;color:var(--ink)}
+.brush button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.mapw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:24px;align-items:start}
+.msec{cursor:pointer}.msec:hover{filter:brightness(.8)}
+.mlist{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;max-width:150px}
+#merr{color:var(--err)}
+@media (max-width:1100px){.mapw{grid-template-columns:1fr}}
+.brush .swatch{margin:0}
+#mapcard .t th,#mapcard .t td{padding:10px 8px;white-space:normal}#mapcard .t td:nth-child(3),#mapcard .t td:nth-child(4){white-space:nowrap}
+#mapcard table.t{min-width:0}

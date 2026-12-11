@@ -669,16 +669,76 @@ function boot(ME){
     var ids={};v.sectors.forEach(function(s){ids[s.id]=1});
     var keep=D.tiers.filter(function(t){return (t.sectors||[]).some(function(s){return ids[s]})}).length;
     confirmBox("Pakai denah "+esc(v.name)+"?",'Halaman beli tiket akan memakai denah ini ('+venSeats(v).toLocaleString("id-ID")+' kursi). Sektor kategori yang tidak ada di denah ini akan dilepas'+(keep?'':', jadi petakan ulang sektor di Kategori Tiket')+'.'+(act?' <b>Perhatian: ada '+act+' pesanan aktif dengan nomor kursi di denah sebelumnya.</b>':''),"Pakai denah",function(){
-      D.event.venueId=v.id;D.event.venue=v.name;if(v.city)D.event.city=v.city;
+      MW=null;D.event.venueId=v.id;D.event.venue=v.name;if(v.city)D.event.city=v.city;
       D.tiers.forEach(function(t){t.sectors=(t.sectors||[]).filter(function(s){return ids[s]})});
       save("Denah "+v.name+" sekarang dipakai konser.").then(function(){D=BOTB.load();route()});
     });
   }
-  var V={denah:vDenah,gelang:vGelang,layout:vLayout,dashboard:vDashboard,pesanan:vPesanan,kategori:vKategori,event:vEvent,pembeli:vPembeli,beranda:vBeranda,detail:vDetail,snk:vSnk,pengaturan:vPengaturan};
+  /* ---------- pemetaan kategori langsung di denah aktif ---------- */
+  var MW=null,MB=null;/* MW: sektor -> key kategori (salinan kerja), MB: kategori yang sedang dipilih */
+  function mwInit(){var v=actVen();MW={};if(!v)return;v.sectors.forEach(function(sc){MW[sc.id]=""});D.tiers.forEach(function(t){(t.sectors||[]).forEach(function(s){if(s in MW&&!MW[s])MW[s]=t.key})});if(MB==null)MB=D.tiers.length?D.tiers[0].key:""}
+  function mwDirty(){var v=actVen();if(!v||!MW)return false;return D.tiers.some(function(t){var a=(t.sectors||[]).filter(function(s){return s in MW}).sort().join(),b=Object.keys(MW).filter(function(s){return MW[s]===t.key}).sort().join();return a!==b})}
+  function mwCap(k){var v=actVen(),n=0;v.sectors.forEach(function(sc){if(MW[sc.id]===k)n+=sc.seats.length});return n}
+  function mapCard(){
+    var v=actVen();if(!v)return "";if(!MW)mwInit();
+    var off={id:"",name:"Tidak dijual",col:"#F04438"};
+    var brush=D.tiers.map(function(t){return {id:t.key,name:t.name,col:t.col}}).concat([off]);
+    return '<div class="card" id="mapcard"><div class="card-h"><div><h3>Kategori tiket di denah: '+esc(v.name)+'</h3><p>Pilih kategori, lalu klik sektor di denah (atau ubah lewat daftar sektor). Satu sektor hanya untuk satu kategori.</p></div><div class="act"><button class="btn" id="mreset">Batalkan perubahan</button><button class="btn p" id="msave">Simpan kategori</button></div></div><div class="card-b">'+
+      '<div class="brush" role="radiogroup" aria-label="Kategori yang dipasang">'+brush.map(function(b){return '<button role="radio" aria-checked="'+(MB===b.id)+'" class="'+(MB===b.id?'on':'')+'" data-mb="'+esc(b.id)+'"><i class="swatch" style="background:'+esc(b.col)+'"></i>'+esc(b.name)+'</button>'}).join("")+'</div>'+
+      '<div class="mapw"><div id="msvg2"></div><div><div class="tw"><table class="t"><thead><tr><th>Kategori</th><th>Sektor</th><th>Kursi</th><th>Kuota</th></tr></thead><tbody id="mtb"></tbody></table></div>'+
+      '<p class="err" id="merr" style="margin:10px 0 0"></p><h4 class="dn-h">Daftar sektor</h4><div class="mlist" id="mlist"></div></div></div></div></div>';
+  }
+  function drawMap(){
+    var v=actVen();if(!v||!$("msvg2"))return;
+    var col={};D.tiers.forEach(function(t){col[t.key]=t.col});
+    var R=+v.seatR||5,S=v.stage||{},h='',all=[];v.sectors.forEach(function(sc){all=all.concat(sc.seats)});
+    var vb=v.viewBox||vbOf(v,all);
+    if(v.buildingR)h+='<circle r="'+v.buildingR+'" fill="none" stroke="var(--line)" stroke-width="3"/>';
+    if(v.floorR)h+='<circle r="'+v.floorR+'" fill="none" stroke="var(--line)" stroke-width="2"/>';
+    if(S.rect)h+='<rect x="'+S.rect[0]+'" y="'+S.rect[1]+'" width="'+S.rect[2]+'" height="'+S.rect[3]+'" rx="10" fill="var(--line)"/><text x="'+(S.rect[0]+S.rect[2]/2)+'" y="'+(S.rect[1]+S.rect[3]/2+7)+'" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">STAGE</text>';
+    else if(S.r){var bw=Math.sqrt(S.r*S.r-S.edge*S.edge).toFixed(1);h+='<path d="M-'+bw+' '+S.edge+'A'+S.r+' '+S.r+' 0 0 0 '+bw+' '+S.edge+'Z" fill="var(--line)"/><text x="0" y="'+(S.edge+60)+'" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">STAGE</text>'}
+    v.sectors.forEach(function(sc){
+      var k=MW[sc.id],c=k?col[k]:"#F04438";
+      h+='<g class="msec" data-ms="'+esc(sc.id)+'" fill="'+esc(c)+'" opacity="'+(k?1:.45)+'"><title>'+esc(sc.name)+' · '+sc.seats.length+' kursi</title>'+sc.seats.map(function(q){return '<circle cx="'+q[2]+'" cy="'+q[3]+'" r="'+R+'"/>'}).join("")+'</g>';
+      var L=sc.label;if(!L&&sc.seats.length){var cx=0,my=1e9;sc.seats.forEach(function(q){cx+=q[2];my=Math.min(my,q[3])});L=[cx/sc.seats.length,my-R-8]}
+      if(L)h+='<text x="'+L[0]+'" y="'+L[1]+'" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" pointer-events="none">'+esc(sc.id)+'</text>';
+    });
+    $("msvg2").innerHTML='<svg class="dn-svg" viewBox="'+vb.join(" ")+'" role="img" aria-label="Denah '+esc(v.name)+' berwarna sesuai kategori">'+h+'</svg>';
+    var over=[];
+    $("mtb").innerHTML=D.tiers.map(function(t){var cap=mwCap(t.key),secs=Object.keys(MW).filter(function(s){return MW[s]===t.key}),bad=secs.length&&+t.quota>cap;if(bad)over.push(t.name);
+      return '<tr><td class="strong"><i class="swatch" style="background:'+esc(t.col)+'"></i>'+esc(t.name)+'</td><td>'+(secs.length?esc(secs.join(", ")):'<span class="note">Tanpa kursi</span>')+'</td><td>'+cap.toLocaleString("id-ID")+'</td><td'+(bad?' class="err"':'')+'>'+(+t.quota||0).toLocaleString("id-ID")+(bad?' · melebihi kursi':'')+'</td></tr>'}).join("")+
+      '<tr><td class="strong"><i class="swatch" style="background:#F04438"></i>Tidak dijual</td><td>'+esc(Object.keys(MW).filter(function(s){return !MW[s]}).join(", ")||"-")+'</td><td>'+mwCap("").toLocaleString("id-ID")+'</td><td></td></tr>';
+    $("merr").innerHTML=over.length?'Kuota '+esc(over.join(", "))+' lebih besar dari jumlah kursinya. <button class="btn sm" id="mfit">Samakan kuota dengan jumlah kursi</button>':'';
+    var opts=D.tiers.map(function(t){return [t.key,t.name]}).concat([["","Tidak dijual"]]);
+    $("mlist").innerHTML=v.sectors.map(function(sc){return '<label class="mrow"><span><b>'+esc(sc.id)+'</b> '+esc(sc.name)+' <small class="note">'+sc.seats.length+' kursi</small></span><select data-msel="'+esc(sc.id)+'">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(MW[sc.id]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join("")+'</select></label>'}).join("");
+    $("msave").disabled=$("mreset").disabled=!mwDirty();
+  }
+  function initMap(){
+    if(ED||!$("mapcard"))return;
+    if(!MW)mwInit();
+    drawMap();
+    var c=$("mapcard");
+    c.onclick=function(x){
+      var g=x.target.closest("[data-ms]"),b=x.target.closest("button");
+      if(g){MW[g.dataset.ms]=MB;drawMap();return}
+      if(!b)return;
+      if(b.dataset.mb!=null){MB=b.dataset.mb;[].forEach.call(c.querySelectorAll("[data-mb]"),function(e){var on=e===b;e.classList.toggle("on",on);e.setAttribute("aria-checked",on)})}
+      else if(b.id==="mreset"){mwInit();drawMap()}
+      else if(b.id==="mfit"){D.tiers.forEach(function(t){var cap=mwCap(t.key);if(Object.keys(MW).some(function(s){return MW[s]===t.key})&&+t.quota>cap)t.quota=cap});drawMap();toast("Kuota disesuaikan. Tekan Simpan kategori untuk menyimpan.")}
+      else if(b.id==="msave"){
+        var v=actVen(),over=D.tiers.filter(function(t){return Object.keys(MW).some(function(s){return MW[s]===t.key})&&+t.quota>mwCap(t.key)});
+        if(over.length)return toast("Kuota "+over.map(function(t){return t.name}).join(", ")+" melebihi jumlah kursi.",true);
+        D.tiers.forEach(function(t){t.sectors=(t.sectors||[]).filter(function(s){return !(s in MW)}).concat(v.sectors.map(function(sc){return sc.id}).filter(function(s){return MW[s]===t.key}))});
+        save("Kategori di denah disimpan.").then(function(ok){if(ok){D=BOTB.load();MW=null;route()}});
+      }
+    };
+    c.onchange=function(x){var s=x.target.dataset.msel;if(s!=null){MW[s]=x.target.value;drawMap()}};
+  }
+  var V={denah:function(){var h=vDenah();return ED?h:h+mapCard()},gelang:vGelang,layout:vLayout,dashboard:vDashboard,pesanan:vPesanan,kategori:vKategori,event:vEvent,pembeli:vPembeli,beranda:vBeranda,detail:vDetail,snk:vSnk,pengaturan:vPengaturan};
   var T={denah:"Denah Venue",gelang:"Penukaran Gelang",layout:"Layout Beranda",dashboard:"Dashboard",pesanan:"Pesanan",kategori:"Kategori Tiket",event:"Event",pembeli:"Pembeli",beranda:"Konten Beranda",detail:"Detail Konser",snk:"Syarat & Ketentuan",pengaturan:"Pengaturan"};
   function route(){
     var c=cur();
-    if(c!=="denah")ED=null;
+    if(c!=="denah"){ED=null;MW=null}
     renderNav();
     $("view").innerHTML=V[c]();
     document.title=T[c]+" – Admin Battle of the Bands";
@@ -688,7 +748,7 @@ function boot(ME){
     if($("pvf"))fitPv();
     if(c!=="gelang"&&GSTREAM){GSTREAM.getTracks().forEach(function(t){t.stop()});GSTREAM=null}
     if(c==="gelang")initGelang();
-    if(c==="denah")initDenah();
+    if(c==="denah"){initDenah();initMap()}
     document.body.classList.remove("open");
   }
   window.addEventListener("hashchange",function(){SEL={};OP=1;route();window.scrollTo(0,0)});
