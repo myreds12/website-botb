@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembayaran – Battle of the Bands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/checkout.css?v=16">
+</head>
+<body>
+<div class="demo" role="note" id="demoBar"><b>MODE DEMO</b> Simulasi halaman pembayaran Xendit. Tidak ada transaksi atau penarikan dana sungguhan.</div>
+<header class="bar">
+  <div class="wrap bar-in">
+    <div class="merchant"><img src="img/logo.png" alt="" width="72" height="34"><div><b id="mName">Battle of the Bands</b><small>Pembayaran aman · diproses oleh Xendit <span class="tag">simulasi</span></small></div></div>
+    <div class="timer" id="timerBox"><small>Selesaikan pembayaran dalam</small><b id="timer">--:--:--</b></div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer class="wrap foot">Halaman ini hanya gambaran alur pembayaran untuk demo. Di versi produksi, halaman ini adalah Xendit Invoice / Payment Link dan status pesanan diperbarui otomatis melalui webhook.</footer>
+
+<div class="proc" id="proc" hidden><div><span class="spin"></span><b id="procT">Memproses pembayaran…</b><small id="procS">Menunggu konfirmasi dari bank</small></div></div>
+
+<script src="shared/qr.js?v=1"></script>
+<script src="shared/botb-data.js?v=15"></script>
+<script src="js/checkout.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panggung Kita – Tiket Konser</title>
+<meta name="claude:search" content="Situs pemesanan tiket konser berbahasa Indonesia. Pengunjung memilih salah satu dari tiga konser, memilih kategori tiket dan jumlah, lalu mengisi data pemesan untuk mendapat kode booking. Tampilan berupa tiket besar dengan garis sobekan, warna berubah mengikuti konser. Mirip situs ticketing festival musik.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=Anton&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=17">
+</head>
+<body>
+<div class="topbar" id="topbar">
+  <div class="brand"><span class="brandlogo" role="img" aria-label="Battle of the Bands"></span></div>
+  <nav class="tnav"><a href="#" style="color:#FF2E6E">HOME</a><a href="#event" style="color:#fff">EVENT</a><a href="#info" style="color:#8E9BFF">INFO</a></nav>
+</div>
+<section class="hero" aria-label="Battle of the Bands">
+  <div class="sr-only">
+    <p id="hPre">PT Cipta Optima Internusa proudly present</p>
+    <h1>Battle of the Bands</h1>
+    <p id="hTr">A tribute to Chrisye</p>
+    <p id="hVs"><b>BULUNGAN</b><span>vs</span><b>TELADAN</b><span>vs</span><b>MAHAKAM</b></p>
+  </div>
+  <img class="hero-img" id="hImg" src="img/hero.jpg" width="2560" height="1609" alt="Poster Battle of the Bands: A Tribute to Chrisye, Bulungan vs Teladan vs Mahakam">
+  <div class="hero-bar">
+    <p class="pill" id="hPill">Balai Sarbini &nbsp;|&nbsp; 29 Januari 2027 &nbsp;|&nbsp; 19.30–22.30 WIB</p>
+    <a class="herocta" id="hCta" href="#tiket">Beli tiket</a>
+  </div>
+</section>
+<div id="home" class="home"></div>
+<div class="wrap">
+  <section id="event" hidden>
+    <h2 class="evh">Event Seru Untukmu</h2>
+    <div class="evgrid" id="evgrid"></div>
+  </section>
+  <main id="tiket" hidden>
+    <h2 class="pgt">Beli tiket</h2>
+
+    <article class="ticket" id="ticket" aria-live="polite">
+      <div class="main">
+        <div><small id="tGenre"></small><h2 id="tName"></h2></div>
+        <dl class="facts">
+          <div><dt>Tanggal</dt><dd id="tDate"></dd></div>
+          <div><dt>Waktu</dt><dd id="tTime"></dd></div>
+          <div><dt>Lokasi</dt><dd id="tVenue"></dd></div>
+          <div><dt>Kota</dt><dd id="tCity"></dd></div>
+        </dl>
+      </div>
+      <div class="stub"><span id="tStub"></span></div>
+    </article>
+
+    <ol class="wiz" id="wiz" aria-label="Langkah pembelian">
+      <li><button data-go="1"><b>1</b><span>Pendukung<small id="wz1">Belum dipilih</small></span></button></li>
+      <li><button data-go="2"><b>2</b><span>Kategori<small id="wz2">Belum dipilih</small></span></button></li>
+      <li><button data-go="3"><b>3</b><span>Kursi<small id="wz3">Belum dipilih</small></span></button></li>
+    </ol>
+
+    <section class="panel wstep" id="step1" aria-labelledby="s1t">
+      <h3 id="s1t">Kamu mendukung siapa?</h3>
+      <p class="note">Pilih tim yang kamu dukung malam itu. Pilihanmu tercatat di tiket.</p>
+      <div class="supgrid" id="sups"></div>
+    </section>
+
+    <section class="panel wstep" id="step2" aria-labelledby="s2t" hidden>
+      <h3 id="s2t">Pilih kategori tiket</h3>
+      <p class="note">Harga per kursi. Setelah memilih kategori, denah kursinya akan muncul.</p>
+      <div class="catgrid" id="tiers"></div>
+      <button class="back" data-go="1">← Ganti pendukung</button>
+    </section>
+
+    <section class="wstep" id="step3" hidden>
+      <div class="stage">
+        <div class="panel" id="mapBox"></div>
+        <aside class="panel" aria-label="Pilih kursi">
+          <h3 id="s3t">Pilih kursi</h3>
+          <div id="seatBox"></div>
+          <div class="qty" id="qtyBox" hidden>
+            <span>Jumlah tiket</span>
+            <div class="step">
+              <button id="minus" aria-label="Kurangi jumlah">−</button>
+              <output id="qty" aria-live="polite">1</output>
+              <button id="plus" aria-label="Tambah jumlah">+</button>
+            </div>
+          </div>
+          <div class="total"><span>Total <small id="qtyTxt"></small></span><strong id="total"></strong></div>
+          <button class="cta" id="buy">Checkout</button>
+          <p class="note" id="note"></p>
+          <button class="back" data-go="2">← Ganti kategori</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <section class="info" id="info" hidden>
+    <div class="pgt">Info</div>
+    <div class="picker" style="margin-bottom:18px"><button class="pick" id="tncId" aria-pressed="true">Bahasa Indonesia</button><button class="pick" id="tncEn" aria-pressed="false">English</button></div>
+    <h3 class="tnch">Syarat dan ketentuan tiket</h3>
+    <ol class="tnc" id="tncList"></ol>
+  </section>
+
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="shared/botb-data.js?v=14"></script>
+<script src="js/site.js?v=17"></script>
+</body>
+</html>

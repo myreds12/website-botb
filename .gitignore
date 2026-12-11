@@ -1,0 +1,4 @@
+.env
+_dokumen/
+node_modules/
+data/

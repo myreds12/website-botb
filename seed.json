@@ -1,0 +1,361 @@
+{
+ "site": {
+  "title": "Panggung Kita – Tiket Konser",
+  "pre": "PT Cipta Optima Internusa proudly present",
+  "tribute": "A tribute to Chrisye",
+  "teams": [
+   "BULUNGAN",
+   "TELADAN",
+   "MAHAKAM"
+  ],
+  "pill": "Balai Sarbini  |  29 Januari 2027  |  19.30–22.30 WIB",
+  "cta": "Beli tiket",
+  "footer": "© 2026 Panggung Kita. Situs ini contoh tampilan; konser, penampil, dan pembayaran bersifat fiktif.",
+  "prefix": "PK"
+ },
+ "event": {
+  "name": "Battle of the Bands",
+  "genre": "A tribute to Chrisye: Bulungan vs Teladan vs Mahakam",
+  "date": "Jumat, 29 Januari 2027",
+  "time": "19.30–22.30 WIB",
+  "venue": "Balai Sarbini",
+  "city": "Jakarta"
+ },
+ "tiers": [
+  {
+   "key": "platinum",
+   "name": "Platinum",
+   "desc": "Sektor I & J · lantai tepat di depan panggung",
+   "p": 1500000,
+   "col": "#4F5BD5",
+   "status": "Tersedia",
+   "quota": 237,
+   "sectors": [
+    "I",
+    "J"
+   ]
+  },
+  {
+   "key": "gold",
+   "name": "Gold",
+   "desc": "Sektor C, DA, E, H · tribun tengah, pandangan lurus ke panggung",
+   "p": 1000000,
+   "col": "#D9A400",
+   "status": "Tersedia",
+   "quota": 296,
+   "sectors": [
+    "C",
+    "DA",
+    "E",
+    "H"
+   ]
+  },
+  {
+   "key": "silver",
+   "name": "Silver",
+   "desc": "Sektor A, B, F, G · tribun samping panggung",
+   "p": 650000,
+   "col": "#8C96A8",
+   "status": "Tersedia",
+   "quota": 474,
+   "sectors": [
+    "A",
+    "B",
+    "F",
+    "G"
+   ]
+  },
+  {
+   "key": "bronze",
+   "name": "Bronze",
+   "desc": "Balkon A, B, F, G · harga paling hemat",
+   "p": 350000,
+   "col": "#B8692E",
+   "status": "Tersisa sedikit",
+   "quota": 143,
+   "sectors": [
+    "BA",
+    "BB",
+    "BF",
+    "BG"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "b": "29 JAN",
+   "img": 1,
+   "g": "#1C37E8,#D01A2C",
+   "n": "Battle of the Bands: A Tribute to Chrisye",
+   "d": "Bulungan vs Teladan vs Mahakam",
+   "v": "Balai Sarbini",
+   "c": "Jakarta",
+   "t": "29 Januari 2027",
+   "p": "Mulai Rp350.000",
+   "s": "open"
+  },
+  {
+   "b": "13 MAR",
+   "g": "#D01A2C,#0E9F96",
+   "n": "Battle of the Bands: Pop Nostalgia",
+   "d": "Tiga band membawakan hits pop era 90-an",
+   "v": "Sasana Budaya Ganesha",
+   "c": "Bandung",
+   "t": "13 Maret 2027",
+   "p": "Mulai Rp275.000",
+   "s": "soon"
+  },
+  {
+   "b": "8 MEI",
+   "g": "#0E9F96,#1C37E8",
+   "n": "Battle of the Bands: Rock Reunion",
+   "d": "Pertarungan band rock lintas kampus",
+   "v": "Grand City Convention Hall",
+   "c": "Surabaya",
+   "t": "8 Mei 2027",
+   "p": "Mulai Rp300.000",
+   "s": "soon"
+  },
+  {
+   "b": "14 AGU",
+   "g": "#3A3F6B,#1A1C33",
+   "n": "Battle of the Bands 2026: Rock Anthem",
+   "d": "Edisi sebelumnya, sudah berakhir",
+   "v": "Balai Sarbini",
+   "c": "Jakarta",
+   "t": "14 Agustus 2026",
+   "p": "Tiket habis",
+   "s": "done"
+  }
+ ],
+ "tnc": {
+  "id": [
+   "Tiket resmi hanya dijual melalui situs http://battleofthebands.id/ atau official ticketing partner yang ditunjuk oleh promotor. Promotor tidak bertanggung jawab atas segala bentuk penipuan tiket yang dibeli dari pihak lain.",
+   "Tiket hanya bisa digunakan sesuai dengan tanggal yang dibeli. Harap memastikan untuk membeli tiket sesuai dengan tanggal yang diinginkan. Tiket tidak bisa dimodifikasi setelah pembayaran.",
+   "Tiket Hari Pertama (Day 1) hanya berlaku untuk tanggal 2 Mei 2026 dan tidak dapat digunakan pada tanggal 3 Mei 2026. Sebaliknya, tiket Hari Kedua (Day 2) hanya berlaku untuk tanggal 3 Mei 2026 dan tidak dapat digunakan pada tanggal 2 Mei 2026.",
+   "Maksimal pembelian dalam 1 transaksi adalah 5 tiket.",
+   "Setiap calon pembeli wajib memiliki akun tiket.com sebagai mitra resmi ticketing Hammersonic Festival 2026 yang terintegrasi dengan situs http://battleofthebands.id/\n• Jika sudah memiliki akun tiket.com, pembeli cukup masuk (sign in) saat proses pembelian.\n• Jika belum memiliki akun, pembeli wajib membuat akun terlebih dahulu (sign up) sebelum melakukan transaksi.\n• Pastikan data akun tiket.com sesuai dengan data identitas resmi karena akan digunakan untuk validasi pembelian dan pengiriman tiket.",
+   "Anak di bawah usia 5 tahun tidak diperbolehkan masuk ke dalam area konser karena pertimbangan keselamatan, tingkat kebisingan, dan efek pencahayaan.",
+   "Pembeli berusia 5–17 tahun dapat menggunakan nomor NIK yang tertera pada Kartu Keluarga. Wajib didampingi oleh orang dewasa berusia minimal 18 tahun.",
+   "Setiap pembelian tiket, pembeli wajib memasukkan data semua peserta yang akan hadir sesuai dengan identitas resmi (KTP/KK/SIM/Paspor). Harap mempersiapkan data lengkap semua peserta sebelum melakukan pembelian. Jika membeli lebih dari 1 tiket, maka masing-masing pengunjung wajib mengisi datanya. Pastikan data yang dimasukkan sah dan sesuai identitas resmi, karena tiket tidak dapat diubah atau dimodifikasi setelah transaksi selesai. Identitas resmi dalam bentuk fisik akan diperiksa saat memasuki venue untuk verifikasi data.",
+   "Pastikan data yang digunakan dalam pembelian adalah data yang sah dan identitas resmi yang digunakan harus memiliki bentuk fisik, karena tiket tidak dapat diubah atau dimodifikasi setelah transaksi selesai.",
+   "Pembeli memiliki waktu maksimal 10 menit untuk menyelesaikan transaksi, yang mencakup pengisian data dan pembayaran. Jika melebihi waktu tersebut, sistem akan otomatis membatalkan transaksi.",
+   "Setelah pembayaran berhasil, bukti pembelian akan dikirimkan ke email dan juga dapat diakses melalui aplikasi. WhatsApp hanya akan memberikan notifikasi informasi keberhasilan pembelian, bukan QR code. Tiket dalam bentuk QR code baru akan muncul secara otomatis pada H-1 dan hanya dikirimkan kepada pembeli utama (akun yang melakukan transaksi).",
+   "Tidak diperkenankan menyebarluaskan QR code untuk mencegah penyalahgunaan oleh orang lain. Promotor tidak bertanggung jawab atas kelalaian yang dilakukan oleh pemilik tiket termasuk bila terjadi adanya pemalsuan identitas dan QR code yang disalin oleh pemilik tiket kepada pihak lain.",
+   "Tiket QR code tidak boleh di-screenshot dan tidak perlu dicetak. Cukup tunjukkan langsung melalui ponsel saat akan masuk ke area konser.",
+   "Tiket hanya berlaku untuk 1 kali masuk area konser (single entry). Pengunjung yang sudah keluar dari area konser tidak dapat masuk kembali, dan harus membeli tiket baru (jika tersedia).",
+   "Tiket yang sudah dibeli tidak dapat dikembalikan dengan alasan apa pun, termasuk perubahan jadwal dan/atau susunan acara, pembatalan dari band-band penampil (kecuali headliner) yang di luar kendali promotor.",
+   "Penyelenggara berhak melarang masuk pemegang tiket yang tidak memenuhi syarat dan ketentuan dan tidak ada pengembalian uang terhadap tiket yang tidak digunakan akibat larangan tersebut.",
+   "Pemilik tiket melepaskan semua hak hukum untuk membuat laporan polisi, mengajukan gugatan melalui pengadilan, dan/atau tindakan hukum lain apa pun yang sah secara hukum kepada penyelenggara dalam hal terjadi pembatalan konser yang disebabkan oleh: artis, pemerintah, suatu keadaan yang dianggap penting demi keselamatan penonton dan acara, hal lain di luar kendali penyelenggara, dan/atau keadaan force majeure yang diatur dalam undang-undang.",
+   "Pemilik tiket dengan ini menyatakan dan memberikan persetujuan kepada penyelenggara untuk menerima, menggunakan, dan mengolah data pemilik tiket (termasuk namun tidak terbatas pada data pribadi, data medis, kondisi kesehatan yang sudah ada sebelumnya, dan data dan/atau informasi pribadi lainnya yang dapat dipertimbangkan sensitif menurut peraturan perundang-undangan yang berlaku). Pemilik tiket setuju bahwa penyelenggara dapat membagikan informasi tersebut kepada instansi pemerintah terkait atau pihak ketiga yang ditunjuk secara sah oleh pemerintah dan/atau pihak ketiga lainnya yang terkait dengan penyelenggaraan konser.",
+   "Dengan membeli tiket, pembeli memberikan izin kepada penyelenggara untuk mengumpulkan, menyimpan, dan menggunakan data pribadi yang diberikan untuk keperluan penerbitan tiket, administrasi acara, dan komunikasi terkait acara. Penyelenggara berkomitmen untuk menjaga kerahasiaan dan keamanan data pribadi sesuai dengan kebijakan privasi yang berlaku.",
+   "Setiap pemegang tiket bertanggung jawab atas keselamatan, kesehatan, dan keamanan pribadinya selama berada di area konser. Penyelenggara, sponsor, dan band tidak bertanggung jawab atas cedera, kerusakan, atau kehilangan yang mungkin terjadi selama atau di dalam acara.",
+   "Pemegang tiket memberikan hak kepada promotor, sponsor, dan/atau band untuk melakukan rekaman video dan gambar baik sebagian atau keseluruhan atas gambar diri pemegang tiket yang akan digunakan pada kanal/platform apa pun baik yang ada saat ini ataupun di masa yang akan datang termasuk namun tidak terbatas pada majalah, media sosial, dan saluran TV untuk disiarkan di media apa pun di seluruh dunia yang bertujuan untuk iklan, publisitas, dan promosi yang berkaitan dengan konser ataupun tujuan lain baik untuk komersial ataupun nonkomersial tanpa adanya perhitungan dan pembayaran dalam bentuk apa pun kepada pemegang tiket.",
+   "Segala syarat dan ketentuan mengenai tiket merupakan kebijakan penyelenggara yang tidak dapat diganggu gugat.",
+   "Pembelian tiket ini secara otomatis menyatakan bahwa pembeli telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang berlaku. Ketidakpatuhan terhadap syarat dan ketentuan dapat mengakibatkan pembatalan tiket atau penolakan masuk ke lokasi acara."
+  ],
+  "en": [
+   "Official tickets are only available through http://battleofthebands.id/ or designated official ticketing partners appointed by the promoter. The promoter is not responsible for any ticket fraud involving purchases made through unauthorized channels.",
+   "Tickets can only be used on the specific date selected during purchase. Please ensure you select the correct date before completing your transaction. Tickets cannot be modified once payment is completed.",
+   "Day 1 tickets are only valid for entry on May 2, 2026, and cannot be used on May 3, 2026. Conversely, Day 2 tickets are only valid for entry on May 3, 2026, and cannot be used on May 2, 2026.",
+   "The maximum number of tickets per transaction is 5.",
+   "Each buyer is required to have a tiket.com account as the official ticketing partner for Hammersonic Festival 2026, integrated with http://battleofthebands.id/\n• If you already have a tiket.com account, simply sign in during the purchase process.\n• If you do not have an account, you must create one (sign up) before completing the transaction.\n• Make sure your tiket.com account details match your official identification, as they will be used for ticket validation and delivery.",
+   "Children under the age of 5 are not allowed to enter the concert area due to safety concerns, sound levels, and lighting effects.",
+   "Buyers aged 5–17 may use identification details listed on their official family documents. They must be accompanied by an adult aged 18 or above.",
+   "All ticket purchases require each attendee’s data to be submitted using a valid government-issued photo ID (such as a passport or driver’s license). Please prepare all attendee information in advance. If you purchase more than one ticket, each guest must submit their individual data. This information cannot be changed or modified once the transaction is completed. Physical IDs will be checked upon entry to verify attendee identity.",
+   "Ensure all data entered during purchase is valid, and that your identification is a physical, government-issued photo ID, as tickets cannot be altered or modified after the transaction is completed.",
+   "Buyers have a maximum of 10 minutes to complete their transaction, including entering attendee data and making payment. If the time limit is exceeded, the system will automatically cancel the transaction.",
+   "Upon successful payment, a confirmation will be sent via email and accessible through the app. WhatsApp notifications will only confirm the payment and will not include the QR code. The QR code ticket will appear automatically on H-1 and will only be sent to the primary buyer (the account used for purchase).",
+   "Do not share your QR code to prevent unauthorized use. The promoter is not responsible for any misuse, including identity fraud or QR code duplication caused by the ticket holder.",
+   "The QR code must not be screenshotted or printed. Simply present it on your phone at the concert entrance.",
+   "Tickets are valid for single entry only. Once a ticket holder exits the concert area, re-entry is not permitted unless a new ticket is purchased (if still available).",
+   "Tickets are non-refundable for any reason, including changes in schedule, line-up adjustments, or cancellations by any performing artist other than the headliner, beyond the promoter’s control.",
+   "The organizer reserves the right to deny entry to any ticket holder who does not comply with these terms and conditions. No refunds will be issued in such cases.",
+   "Ticket holders waive all legal rights to file police reports, lawsuits, or take any legal action against the organizer in the event of a concert cancellation caused by: the artist, the government, safety concerns, force majeure, or any other situation beyond the organizer’s control as defined by law.",
+   "By attending the event, ticket holders agree to allow the organizer to receive, use, and process their personal data (including but not limited to health information, medical history, and other sensitive personal data). This data may be shared with government authorities or third-party vendors legally appointed by the government and/or relevant to the event.",
+   "By purchasing a ticket, the buyer grants the organizer permission to collect, store, and use personal data for ticket issuance, event administration, and related communications. The organizer is committed to protecting all personal data in accordance with applicable privacy laws and regulations.",
+   "Each attendee is responsible for their own safety, health, and personal belongings during the event. The organizer, sponsors, and artists are not liable for any injuries, damages, or losses that may occur at or during the event.",
+   "Ticket holders grant permission to the promoter, sponsors, and/or artists to record, photograph, and use their image, in whole or in part, across any media platform, including social media, television, and print, for publicity, advertising, and promotional purposes, both commercial and non-commercial, without any compensation.",
+   "All ticket-related terms and conditions are determined by the organizer and are final.",
+   "Purchasing a ticket implies that the buyer has read, understood, and agreed to all terms and conditions. Failure to comply may result in ticket cancellation or denial of entry."
+  ]
+ },
+ "orders": [
+  {
+   "id": "BOB-1001",
+   "n": "Rina Maharani",
+   "e": "rina.m@mail.com",
+   "k": "platinum",
+   "t": "Platinum",
+   "q": 2,
+   "p": 1500000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 13,
+   "sp": "Teladan"
+  },
+  {
+   "id": "BOB-1002",
+   "n": "Dimas Prakoso",
+   "e": "dimas.p@mail.com",
+   "k": "gold",
+   "t": "Gold",
+   "q": 1,
+   "p": 1000000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 13,
+   "sp": "Bulungan"
+  },
+  {
+   "id": "BOB-1003",
+   "n": "Salsa Ayuningtyas",
+   "e": "salsa.a@mail.com",
+   "k": "silver",
+   "t": "Silver",
+   "q": 4,
+   "p": 650000,
+   "s": "menunggu",
+   "seats": [],
+   "att": [],
+   "daysAgo": 12,
+   "sp": "Umum"
+  },
+  {
+   "id": "BOB-1004",
+   "n": "Bagas Wicaksono",
+   "e": "bagas.w@mail.com",
+   "k": "bronze",
+   "t": "Bronze",
+   "q": 6,
+   "p": 350000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 11,
+   "sp": "Mahakam"
+  },
+  {
+   "id": "BOB-1005",
+   "n": "Intan Permata",
+   "e": "intan.p@mail.com",
+   "k": "gold",
+   "t": "Gold",
+   "q": 2,
+   "p": 1000000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 10,
+   "sp": "Teladan"
+  },
+  {
+   "id": "BOB-1006",
+   "n": "Fajar Nugraha",
+   "e": "fajar.n@mail.com",
+   "k": "bronze",
+   "t": "Bronze",
+   "q": 2,
+   "p": 350000,
+   "s": "batal",
+   "seats": [],
+   "att": [],
+   "daysAgo": 9,
+   "sp": "Bulungan"
+  },
+  {
+   "id": "BOB-1007",
+   "n": "Maya Kusuma",
+   "e": "maya.k@mail.com",
+   "k": "silver",
+   "t": "Silver",
+   "q": 2,
+   "p": 650000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 7,
+   "sp": "Umum"
+  },
+  {
+   "id": "BOB-1008",
+   "n": "Rizky Ananda",
+   "e": "rizky.a@mail.com",
+   "k": "platinum",
+   "t": "Platinum",
+   "q": 1,
+   "p": 1500000,
+   "s": "menunggu",
+   "seats": [],
+   "att": [],
+   "daysAgo": 5,
+   "sp": "Mahakam"
+  },
+  {
+   "id": "BOB-1009",
+   "n": "Putri Wulandari",
+   "e": "putri.w@mail.com",
+   "k": "bronze",
+   "t": "Bronze",
+   "q": 3,
+   "p": 350000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 3,
+   "sp": "Teladan"
+  },
+  {
+   "id": "BOB-1010",
+   "n": "Hendra Gunawan",
+   "e": "hendra.g@mail.com",
+   "k": "silver",
+   "t": "Silver",
+   "q": 1,
+   "p": 650000,
+   "s": "lunas",
+   "seats": [],
+   "att": [],
+   "daysAgo": 1,
+   "sp": "Bulungan"
+  }
+ ],
+ "layout": {
+  "hero": {
+   "on": true,
+   "img": "",
+   "pill": true,
+   "cta": true
+  },
+  "sections": [
+   {
+    "id": "countdown",
+    "on": true,
+    "title": "Menuju Hari H",
+    "at": "2027-01-29T19:30"
+   },
+   {
+    "id": "tiers",
+    "on": true,
+    "title": "Pilih Kategori Tiket"
+   },
+   {
+    "id": "events",
+    "on": true,
+    "title": "Event Seru Untukmu",
+    "max": 4
+   },
+   {
+    "id": "promo",
+    "on": false,
+    "title": "Promo Bronze",
+    "text": "Kursi balkon mulai Rp350.000. Amankan kursimu sebelum kehabisan!",
+    "btn": "Beli sekarang",
+    "c1": "#1C37E8",
+    "c2": "#D01A2C"
+   }
+  ]
+ }
+}
